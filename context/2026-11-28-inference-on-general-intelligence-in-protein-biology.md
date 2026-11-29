@@ -1,9 +1,9 @@
 ---
 tags:
-  - conclusion
+  - inference
 ---
 
-# Conclusion on General Intelligence in Protein Biology
+# Inference on General Intelligence in Protein Biology
 
 1. **部分研究者看好「general intelligence 补足 specialist tools 的能力缺口」.** General models 或许能利用更广泛的知识和推理能力, 处理 specialist models 训练较少覆盖的任务. 现有结果支持继续探索这个方向, 但在明确训练数据隔离、使用可比基线的条件下, 替代专用工具仍是预期. [[2026-11-28-watch-out-alphafold-claude-and-chatgpt-s-new-biology-skills-wow-scientists]]
 
