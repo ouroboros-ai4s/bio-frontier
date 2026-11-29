@@ -14,3 +14,7 @@ tags:
 ## PoseBusters Docking and Memorization
 
 [[2026-11-29-posebusters-docking-and-memorization]] 笔记梳理了 Minji Lee 的 **PoseBusters 盲对接与记忆审计实验**. 她给 GPT-6 Astra 提供蛋白质结构和小分子配体信息, 让它在未指定结合口袋的情况下提交首选配体姿态, 再用配体 RMSD 和 PoseBusters 有效性检查评估结果, 并与 DiffDock-L、ESMFold2 和 GNINA 比较. 她还用 **GPT-6 Luna** 逐例审查 GPT-6 Astra 的决策报告和工具调用记录, 统计模型在哪些案例中识别了蛋白质家族、援引了记忆中的结合位点残基或相互作用. 三类标记在 12 个案例中同时出现, 但这项审计无法量化记忆对对接成绩的贡献.
+
+## OpenBind Tests Generalization
+
+[[2026-11-29-openbind-tests-generalization]] 笔记梳理了 Minji Lee 的 **OpenBind 对接泛化实验**. 她从同一受体的数据中选出 50 个化合物, 覆盖不同的结合区域, 分别给 GPT-6 Astra 提供 **holo (结合态)** 和 **apo (未结合态)** 受体结构. 她比较了**模型按置信度排出的首选是否合格**, 以及**前 10 个候选中是否至少有一个合格姿态**. 两种条件下, GPT-6 Astra 都有生成了合格姿态却没把它排在首位的案例, apo 条件下连找到合格姿态的案例也更少. OpenBind 整批数据在训练截止后发布, 但其中许多结构此前已在 PDB 公开, 因此实际训练数据的隔离程度仍无法确认.
