@@ -1,0 +1,31 @@
+---
+tags:
+  - evidence
+---
+
+# PoseBusters Reproduced, and What LLM Memorization Looks Like
+
+> [GPT memorizes blatantly but...](https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/#posebusters-reproduced-and-what-llm-memorization-looks-like) 原文摘录:
+>
+> I first reproduced the blind docking result on a PoseBusters subset of 40 cases.  
+> 我先在包含 40 个案例的 PoseBusters 子集上复现了盲对接的结果.  
+>
+> Here GPT is provided RDKit, NumPy and SciPy but no internet access. Using RDKit, agent can generate conformers and calculate contacts/energies.  
+> 这里给 GPT 提供了 RDKit、NumPy 和 SciPy, 运行时无法联网. Agent 可以用 RDKit 生成构象, 并计算接触情况和能量.  
+>
+> GPT 6 Astra **did outperform** DiffDock-L on this subset, and to my surprise, it performed similarly to ESMFold2 and GNINA. At ligand RMSD ≤2 Å, the success counts were 26/40 for Astra, 20/40 for DiffDock-L, 24/40 for ESMFold2 (**cofolding**, not docking), and 28/40 for GNINA.  
+> 在这个子集上, GPT-6 Astra **确实超过了** DiffDock-L. 让我意外的是, 它的表现与 ESMFold2 和 GNINA 接近. 以配体 RMSD ≤ 2 Å 为成功标准, Astra 命中 26/40, DiffDock-L 命中 20/40, ESMFold2 命中 24/40 (用的是**共折叠**, 而非对接), GNINA 命中 28/40.  
+>
+> Still, Astra is probably not the financially smart choice here: about **$3.64** per case at standard rates. ESMFold2 and GNINA are much cheaper; GNINA's literally a CNN.  
+> 不过, 从成本来看, Astra 在这里可能算不上划算. 按标准费率, 每个案例约 **3.64 美元**. ESMFold2 和 GNINA 都便宜得多. GNINA 用的就是一个卷积神经网络 (CNN).  
+>
+> ## GPT Blatantly Memorizes the Protein and the Interactions
+>
+> We all know cofolding models can memorize what's in their training data ([Runs N' Poses](https://www.nature.com/articles/s41594-026-01797-5)), but the relationship is not clear-cut. There are still successes in dissimilar pockets and failures in familiar ones. Models can also [put allosteric ligands in the orthosteric site](https://www.sciencedirect.com/science/article/pii/S2667318525000121) even for in-distribution proteins. And states absolutely seen during training are often poorly sampled, even for protein families that are everywhere in the PDB, like GPCRs and kinases ([ConforNets](https://arxiv.org/abs/2604.18559)).  
+> 我们都知道, 共折叠模型可能记住训练数据里的内容 ([Runs N' Poses](https://www.nature.com/articles/s41594-026-01797-5)), 但熟悉程度和预测成败之间的关系并不简单. 模型有时能在不相似的口袋上预测成功, 也会在熟悉的口袋上失败. 即便蛋白质属于训练分布, 模型也可能[把变构配体放进正构位点](https://www.sciencedirect.com/science/article/pii/S2667318525000121). 即使某些构象确实在训练中出现过, 模型往往也很难采样到它们. 这种情况甚至出现在 GPCR 和激酶这类 PDB 里随处可见的蛋白质家族中 ([ConforNets](https://arxiv.org/abs/2604.18559)).  
+>
+> When using LLM, memorization can be quite explicit. (And I think it's nice.) I made GPT 6 write a detailed report about its decisions, then asked Luna to audit the saved reports and tool records. The audit flagged **protein family recognition in 80%, remembered binding site residues in 45%, and remembered interactions in 50% of cases**.  
+> 用大语言模型时, 它对已有知识的调用可以表现得很直接. (我觉得这挺好.) 我让 GPT-6 详细说明它是怎么做决定的, 再请 Luna 审查保存下来的报告和工具调用记录. 审查发现, **80% 的案例中模型识别出了蛋白质家族, 45% 的案例中它引用了记忆中的结合位点残基, 50% 的案例中它引用了记忆中的相互作用**.  
+
+**PoseBusters**: [PoseBusters: AI-based docking methods fail to generate physically valid poses or generalise to novel sequences (Martin Buttenschoen et al, 2024)](https://pubs.rsc.org/en/content/articlehtml/2024/sc/d3sc04185a) 是一套评估蛋白质与小分子对接结果的工具, 也指原论文为这项评估整理的基准数据集. [Zenodo 收录了从 PDB 整理的 428 个 PoseBusters 案例](https://zenodo.org/records/8278563). [PoseBusters 是一个 Python 包和命令行工具](https://github.com/maabuu/posebusters), 检查预测构象的立体化学、键长、芳香环平面性, 以及配体和蛋白质之间是否有严重的原子碰撞. Blog 中的 $26/40$ 统计的是 GPT-6 Astra 首选姿态达到配体 $\mathrm{RMSD} \leq 2 \text{Å}$ 的案例.  
+**Blind Docking (盲对接)**: 指给定 **protein structure (蛋白质结构)** 和 **small-molecule ligand (小分子配体)**, 但事先不告诉模型配体会结合在哪个 pocket. 模型要同时预测结合在哪里、配体以什么姿态结合.
