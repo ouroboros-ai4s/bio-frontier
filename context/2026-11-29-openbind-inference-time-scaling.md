@@ -18,3 +18,23 @@ tags:
 >
 > Still, this is all oracle top-1 and ranking is poor for both Astra and AF3.  
 > 不过, 这些数字看的都是事后选出的最优候选. Astra 和 AF3 自己给候选排序的表现都不佳.  
+
+**Inference-Time Scaling (推理时扩展)** 在这项实验里指增加每例可供评估的候选构象数. Minji Lee 从 [[2026-11-29-openbind-tests-generalization]] 的 50 个案例中, 先找出 AF3 在原 apo 评估中首选失败的案例, 再从中随机抽 10 个. 这 10 例代表的是 **AF3 原首选失败的子集**. 扩展实验里, GPT-6 Astra 同时提高了 token 预算, 两种方法的候选数都达到 100. <https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/#can-general-foundation-models-offer-better-inference-time-scaling>
+
+> - **Oracle RMSD (事后最小 RMSD)** 先按公开曲线的候选累计顺序, 在每个化合物的前 $k$ 个候选中取最小 RMSD, 再对 10 个化合物取中位数. 随着候选集合扩大, 这个最小值只会下降或持平.
+> - **Oracle lDDT-PLI (事后最高局部相互作用相似度)** 衡量配体与受体之间的局部距离关系保留得怎样, 越高越接近实验结构. 每例取最高 lDDT-PLI, 再对 10 例取中位数. 同一例的最小 RMSD 和最高 lDDT-PLI 可以来自两个候选.
+> - **联合成功** 要求同一个候选满足 $\mathrm{RMSD} \leq 2 \text{Å}$ 并通过 **PoseBusters 复合物有效性检查**. 每例只要有一个合格候选就计为命中.
+
+逐例累计评分 <https://huggingface.co/datasets/haewonc/gpt6-docking-study/blob/main/metrics/its100_curves.csv>.
+
+> | 累计候选数 | GPT-6 Astra 最小 RMSD 中位数 | AF3 最小 RMSD 中位数 | GPT-6 Astra 联合命中 | AF3 联合命中 |
+> | --- | --- | --- | --- | --- |
+> | 1 | 18.80 Å | 8.04 Å | $1/10$ | $0/10$ |
+> | 10 | 4.41 Å | 7.96 Å | $1/10$ | $3/10$ |
+> | 100 | 3.70 Å | 3.78 Å | $2/10$ | $4/10$ |
+
+从 1 个累积到 10 个候选时, GPT-6 Astra 的最小 RMSD 中位数从 18.80 Å 降至 4.41 Å, 联合命中仍是 $1/10$. 到 100 个候选时, 两种方法的中位数接近, AF3 有更多案例达到联合成功标准. **中位数描述这 10 例的典型偏差, 联合命中数统计有多少例达到实验判据**. <https://huggingface.co/datasets/haewonc/gpt6-docking-study/blob/main/metrics/its100_summary.csv>
+
+**候选累计顺序和置信度排序是两个口径**. 曲线中 $k=1$ 统计每例最先纳入曲线的候选. 用候选评分表里的 `rank = 1` 统计百候选实验的置信度首选, GPT-6 Astra 和 AF3 的联合命中都是 $0/10$. 这说明即使候选集中已经有合格姿态, 两种方法在这批案例里也没有把它排到首位. <https://huggingface.co/datasets/haewonc/gpt6-docking-study/blob/main/metrics/its100_curves.csv> · <https://huggingface.co/datasets/haewonc/gpt6-docking-study/blob/main/metrics/its100.csv>
+
+**这里能比较的是候选数增加后的事后收益**. 相同候选数下, 两种方法的计算成本没有对齐, 且数据卡注明 3 例中 AF3 接收两份蛋白拷贝, GPT-6 Astra 接收一份. 这 10 例的曲线说明扩大候选集能在该子集中找到更接近实验结构的姿态. 单位成本的收益和跨靶标的扩展表现仍待验证. <https://huggingface.co/datasets/haewonc/gpt6-docking-study>
