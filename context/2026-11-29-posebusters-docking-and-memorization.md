@@ -33,3 +33,5 @@ tags:
 > - **输入**: GPT-6 Astra 收到 **receptor.pdb 给出 receptor (受体) 3D structure**, 和 **ligand.smi 用 SMILES 指定要对接的 small-molecule**. Prompt 要求 GPT-6 Astra 在给定受体的坐标系里提交一个它认为最好的配体姿态.
 > - **输出**: GPT-6 Astra 可以写并运行代码, 来**产生候选的 ligand pose (配体结合姿态)**, 也就是「ligand 放在哪里、朝哪个方向、弯成什么形状」; 自己挑出一个写入 `prediction.sdf`. 如果文件里有 N 个配体原子, 坐标就是 $(N, 3)$ 的数据, SDF 还保存原子类型和键连接.
 > - **评分**: 作者把 **预测坐标变换回原始 receptor 坐标系, 再与实验 ligand 坐标计算 RMSD**.
+
+**RDKit**: <https://www.rdkit.org/>, 开源化学信息学工具库, 可以用 Python 读取 SMILES、检查分子的键连接和立体化学、生成小分子的三维构象, 以及读写 SDF 文件. GPT-6 Astra 写 script 调用 RDKit.
