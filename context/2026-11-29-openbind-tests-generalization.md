@@ -41,3 +41,26 @@ tags:
 >
 > More spread is not automatically useful. But in x0473a, Astra's first choice is 31.83 Å away, while its fifth choice reaches 1.55 Å and passes the success criterion above. There is a useful alternative in the set, but its ranking just misses it (just like oracle-ranking gap in many other cofolding models!).  
 > 分布更散本身不一定有帮助. 不过在 x0473a 这个案例中, Astra 首选构象的 RMSD 为 31.83 Å, 排在第 5 的构象却达到了 1.55 Å, 并满足上述成功标准. 候选集中已经有一个可用构象, 但模型的排序没有把它选出来. (许多其他共折叠模型的事后最优与首选之间, 也有这样的差距.)  
+
+**OpenBind**: 这里指 OpenBind 联盟发布的第一批 **structure-affinity dataset (结构与亲和力数据集)**. 699 是不同化合物的数量, 925 是晶体学观察到的结合事件数. 同一个化合物可以对应多个结合事件. Minji Lee 从中选了 50 个化合物, 尽量覆盖不同的配体位置和结合区域. 这 50 例都围绕同一种受体, 因此这里考察的是**同一受体上不同化合物和结合区域的泛化表现**. <https://openbind.uk/news/blog-openbinds-first-release-a-structure-affinity-dataset-for-structure-based-ai/> · <https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/#openbind-tests-generalization>
+
+**Holo Receptor (结合态受体)**: 指从配体已结合的实验结构中取出的受体构象. 在 **redocking (重对接)** 中, GPT-6 Astra 拿到这个受体构象, 要预测的是配体的姿态. AF3 在这一组使用 holo 模板.
+
+**Apo Receptor (未结合态受体)**: 指没有配体结合时测得的受体构象. 在原文称为 **cross-docking (交叉对接)** 的那组里, GPT-6 Astra 拿到 apo 受体, AF3 和 ESMFold2 则在无模板条件下预测. 这个对比衡量了少了结合态结构参考之后的表现. 各模型拿到的输入形式不同, 读横向排名时要带上这些条件. <https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/#openbind-tests-generalization>
+
+> - **成功判据**: 同一个配体姿态须同时满足 $\mathrm{RMSD} \leq 2 \text{Å}$ 和通过 **PoseBusters 复合物有效性检查**. OpenBind 的配体 RMSD 在结合位点对齐后计算. [[2026-11-29-posebusters-docking-and-memorization]] 中对应的 PoseBusters 图用的是配体自身的有效性检查.
+> - **Confidence Top-1 (按置信度排序的首选)**: 只评估模型自己排第 1 的姿态. 这个指标回答「模型实际交出的首选有多少能用」.
+> - **Oracle Top-1 (事后最优)**: 对这项成功判据, 只要排名前 10 的候选里有**至少一个**姿态同时满足两个条件, 该化合物就计为成功. 这个指标用实验结构事后判分, 回答「模型产生的候选里有没有合格姿态」.
+
+公开评分说明 <https://huggingface.co/datasets/haewonc/gpt6-docking-study>.
+
+> | GPT-6 Astra 的输入条件 | 首选成功 | 前 10 个候选中至少有一个成功 | 首选失败但候选中有成功 |
+> | --- | --- | --- | --- |
+> | Holo 重对接 | $6/50$ | $16/50$ | $10/50$ |
+> | Apo 对接 | $1/50$ | $6/50$ | $5/50$ |
+
+最后一列是按化合物统计的前 10 名命中数减去首选命中数. 比如 apo 条件下, 50 例里有 6 例生成了合格姿态, 其中只有 1 例把它排在首位. 同一组的首选结果中, AF3 命中 $10/50$, ESMFold2 命中 $8/50$, GPT-6 Astra 命中 $1/50$. <https://huggingface.co/datasets/haewonc/gpt6-docking-study/blob/main/metrics/openbind_holo.csv> · <https://huggingface.co/datasets/haewonc/gpt6-docking-study/blob/main/metrics/openbind_apo.csv>
+
+**「训练截止后发布」指整批数据集的发布日期**. 其中许多底层结构已经在 2024 至 2025 年公开. OpenBind 的低相似度分析比较的是**配体与口袋的组合**, 参照库是 2021 年 9 月 30 日前公开的结构. 该日期对应 AF3 的结构训练截止时间. 要判断 GPT-6 Astra 是否见过这批结构或相似案例, 还需要核对它实际接触过的训练数据. <https://openbind.uk/news/blog-openbinds-first-release-a-structure-affinity-dataset-for-structure-based-ai/>
+
+**「没借用特定蛋白或位点的联想」是模型在报告中的自述**. 原文也记录了一个模型明确援引蛋白质家族知识、最终仍预测失败的案例. 这些记录能说明模型在报告里援引了哪些线索. 记忆和推理分别对成绩贡献了多少, 这组实验还无法区分. <https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/#openbind-tests-generalization>
