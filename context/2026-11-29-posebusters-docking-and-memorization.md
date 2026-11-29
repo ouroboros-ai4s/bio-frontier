@@ -28,4 +28,8 @@ tags:
 > 用大语言模型时, 它对已有知识的调用可以表现得很直接. (我觉得这挺好.) 我让 GPT-6 详细说明它是怎么做决定的, 再请 Luna 审查保存下来的报告和工具调用记录. 审查发现, **80% 的案例中模型识别出了蛋白质家族, 45% 的案例中它引用了记忆中的结合位点残基, 50% 的案例中它引用了记忆中的相互作用**.  
 
 **PoseBusters**: [PoseBusters: AI-based docking methods fail to generate physically valid poses or generalise to novel sequences (Martin Buttenschoen et al, 2024)](https://pubs.rsc.org/en/content/articlehtml/2024/sc/d3sc04185a) 是一套评估蛋白质与小分子对接结果的工具, 也指原论文为这项评估整理的基准数据集. [Zenodo 收录了从 PDB 整理的 428 个 PoseBusters 案例](https://zenodo.org/records/8278563). [PoseBusters 是一个 Python 包和命令行工具](https://github.com/maabuu/posebusters), 检查预测构象的立体化学、键长、芳香环平面性, 以及配体和蛋白质之间是否有严重的原子碰撞. Blog 中的 $26/40$ 统计的是 GPT-6 Astra 首选姿态达到配体 $\mathrm{RMSD} \leq 2 \text{Å}$ 的案例.  
-**Blind Docking (盲对接)**: 指给定 **protein structure (蛋白质结构)** 和 **small-molecule ligand (小分子配体)**, 但事先不告诉模型配体会结合在哪个 pocket. 模型要同时预测结合在哪里、配体以什么姿态结合.
+**Blind Docking (盲对接)**: 指给定 **protein structure (蛋白质结构)** 和 **small-molecule ligand (小分子配体)**, 但事先不告诉模型配体会结合在哪个 pocket. 模型要同时预测结合在哪里、配体以什么姿态结合. 这组 PoseBusters 实验的正式预测产物是一个 **三维结构文件 `prediction.sdf`**. GPT-6 Astra 还另写了一份 `decision_summary.json`, 用于记录它为什么选这个姿态. 实验用 SDF 里的坐标评分.  
+
+> - **输入**: GPT-6 Astra 收到 **receptor.pdb 给出 receptor (受体) 3D structure**, 和 **ligand.smi 用 SMILES 指定要对接的 small-molecule**. Prompt 要求 GPT-6 Astra 在给定受体的坐标系里提交一个它认为最好的配体姿态.
+> - **输出**: GPT-6 Astra 可以写并运行代码, 来**产生候选的 ligand pose (配体结合姿态)**, 也就是「ligand 放在哪里、朝哪个方向、弯成什么形状」; 自己挑出一个写入 `prediction.sdf`. 如果文件里有 N 个配体原子, 坐标就是 $(N, 3)$ 的数据, SDF 还保存原子类型和键连接.
+> - **评分**: 作者把 **预测坐标变换回原始 receptor 坐标系, 再与实验 ligand 坐标计算 RMSD**.
