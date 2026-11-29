@@ -49,8 +49,8 @@ Blog 开头提到的 1,600 美元是她开展这项研究的整体开销, 原文
 
 `The audit flagged **protein family recognition in 80%, remembered binding site residues in 45%, and remembered interactions in 50% of cases**.` 这三个比例是 **GPT-6 Luna 逐例审计后, 按案例计数得出的**. Minji Lee 让 GPT-6 Astra 在完成对接后写一份决策报告, 再让 GPT-6 Luna 检查保存的报告和工具调用记录, 判断每类行为是否出现, [逐例审计](https://huggingface.co/datasets/haewonc/gpt6-docking-study/tree/main/traces/posebusters_c2). 同一个案例可以同时命中多个类别.
 
-| 审计类别 | 标为 present | 比例 |
-| --- | --- | --- |
-| 识别出蛋白质家族 | $32/40$ | 80% |
-| 援引记忆中的结合位点残基 | $18/40$ | 45% |
-| 援引记忆中的结合相互作用 | $20/40$ | 50% |
+> | 审计类别 | 标为 present | 比例 |
+> | --- | --- | --- |
+> | 识别出蛋白质家族 | $32/40$ | 80% |
+> | 援引记忆中的结合位点残基 | $18/40$ | 45% |
+> | 援引记忆中的结合相互作用 | $20/40$ | 50% |
