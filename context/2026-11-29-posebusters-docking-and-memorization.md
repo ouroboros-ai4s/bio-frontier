@@ -3,6 +3,7 @@ tags:
   - evidence
 ---
 
+<!-- markdownlint-disable MD033 -->
 # PoseBusters Reproduced, and What LLM Memorization Looks Like
 
 > [GPT memorizes blatantly but...](https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/#posebusters-reproduced-and-what-llm-memorization-looks-like) 原文摘录:
@@ -54,3 +55,95 @@ Blog 开头提到的 1,600 美元是她开展这项研究的整体开销, 原文
 > | 识别出蛋白质家族 | $32/40$ | 80% |
 > | 援引记忆中的结合位点残基 | $18/40$ | 45% |
 > | 援引记忆中的结合相互作用 | $20/40$ | 50% |
+
+<figure style="--upset-columns:repeat(3, clamp(24px, 6vw, 42px)) minmax(0,1fr) 2em;--upset-gap:clamp(5px, 1.7vw, 14px);--upset-line:color-mix(in srgb,currentColor 16%,transparent);--upset-outline:color-mix(in srgb,currentColor 45%,transparent);--upset-shade:color-mix(in srgb,currentColor 6%,transparent);--upset-bar:#328d78;--upset-check:#237562;box-sizing:border-box;width:100%;max-width:660px;margin:1em 0 1.5em;padding:clamp(10px, 2.5vw, 20px);border:1px solid var(--upset-line);border-radius:8px;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums" aria-label="PoseBusters 审计类别的 UpSet 图">
+  <div aria-hidden="true" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;margin-bottom:7px;font-weight:600">
+    <span style="text-align:center">A</span>
+    <span style="text-align:center">B</span>
+    <span style="text-align:center">C</span>
+    <span style="grid-column:4 / 6">案例数</span>
+  </div>
+  <div aria-hidden="true" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;margin-bottom:6px">
+    <div style="grid-column:4;display:flex;justify-content:space-between;border-bottom:1px solid var(--upset-line);padding-bottom:3px;font-size:11px;opacity:.8">
+      <span style="width:0;display:flex;justify-content:flex-start">0</span>
+      <span style="width:0;display:flex;justify-content:center">3</span>
+      <span style="width:0;display:flex;justify-content:center">6</span>
+      <span style="width:0;display:flex;justify-content:center">9</span>
+      <span style="width:0;display:flex;justify-content:flex-end">12</span>
+    </div>
+  </div>
+  <div role="img" aria-label="三类均标为 present, 12 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+      <span style="display:block;width:calc(100% * 12 / 12);height:100%;background:var(--upset-bar);border-radius:2px"></span>
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">12</strong>
+  </div>
+  <div role="img" aria-label="仅 A, 7 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+      <span style="display:block;width:calc(100% * 7 / 12);height:100%;background:var(--upset-bar);border-radius:2px"></span>
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">7</strong>
+  </div>
+  <div role="img" aria-label="仅 A + C, 7 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+      <span style="display:block;width:calc(100% * 7 / 12);height:100%;background:var(--upset-bar);border-radius:2px"></span>
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">7</strong>
+  </div>
+  <div role="img" aria-label="仅 A + B, 6 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+      <span style="display:block;width:calc(100% * 6 / 12);height:100%;background:var(--upset-bar);border-radius:2px"></span>
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">6</strong>
+  </div>
+  <div role="img" aria-label="仅 C, 1 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+      <span style="display:block;width:calc(100% * 1 / 12);height:100%;background:var(--upset-bar);border-radius:2px"></span>
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">1</strong>
+  </div>
+  <div role="img" aria-label="仅 B, 0 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">0</strong>
+  </div>
+  <div role="img" aria-label="仅 B + C, 0 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;border-bottom:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;background:var(--upset-check);color:#fff;font:700 12px/1 system-ui">&#10003;</span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">0</strong>
+  </div>
+  <div role="img" aria-label="三类均未标为 present, 7 例" style="display:grid;grid-template-columns:var(--upset-columns);column-gap:var(--upset-gap);align-items:center;min-height:34px;margin-top:7px;padding-top:5px;border-top:1px solid var(--upset-line)">
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <span aria-hidden="true" style="display:grid;place-items:center;justify-self:center;width:17px;height:17px;box-sizing:border-box;border-radius:4px;border:1px solid var(--upset-outline)"></span>
+    <div aria-hidden="true" style="height:8px;background:var(--upset-shade);border-radius:2px">
+      <span style="display:block;width:calc(100% * 7 / 12);height:100%;background:var(--upset-bar);border-radius:2px"></span>
+    </div>
+    <strong aria-hidden="true" style="text-align:right;font-weight:600">7</strong>
+  </div>
+  <figcaption style="margin-top:14px">
+    <div style="display:flex;flex-wrap:wrap;gap:4px 14px"><span><strong>A</strong>&nbsp; 识别蛋白质家族</span><span><strong>B</strong>&nbsp; 援引记忆中的结合位点残基</span><span><strong>C</strong>&nbsp; 援引记忆中的结合相互作用</span></div>
+    <div style="margin-top:5px;opacity:.8">勾选表示标为 <code>present</code>. 40 个案例各计入一行.</div>
+  </figcaption>
+</figure>
