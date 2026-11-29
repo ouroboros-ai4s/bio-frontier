@@ -35,3 +35,12 @@ tags:
 > - **评分**: 作者把 **预测坐标变换回原始 receptor 坐标系, 再与实验 ligand 坐标计算 RMSD**.
 
 **RDKit**: <https://www.rdkit.org/>, 开源化学信息学工具库, 可以用 Python 读取 SMILES、检查分子的键连接和立体化学、生成小分子的三维构象, 以及读写 SDF 文件. GPT-6 Astra 写 script 调用 RDKit.
+
+> `... calculate contacts/energies.`:
+>
+> - **Contact (原子接触)**: 从预测姿态的三维坐标出发, 计算配体重原子和受体重原子之间的欧氏距离. 受体输入没有显式的供体氢坐标, 所以 GPT-6 Astra 根据相邻重原子的几何关系估计氢键供体的朝向, 再结合距离判断这里是否可能有氢键. 距离是从坐标直接算出来的, 氢键是据此推断的.
+> - **Energy (能量)**: 报告给出了配体的 MMFF 分子内能量. 最终姿态的值是 13.834 kcal/mol, 比本次生成并松弛过的最低能配体构象高约 1.51 kcal/mol. 这个差值估计的是配体为了保持该姿态所承受的构象应变. 蛋白质与配体之间的排斥、可能的氢键和静电作用则用于另一个启发式排序分数.
+
+**ESMFold2**: [Language Modeling Materializes a World Model of Protein Biology (Salvatore Candido et al, 2026)](https://www.biorxiv.org/content/10.64898/2026.06.03.729735v1.full), complex structure prediction model. Minji Lee 给它蛋白质序列和小分子信息, 让它同时预测蛋白质的三维结构和配体的结合姿态. 这叫 cofolding (共折叠).  
+**GNINA**: [GNINA 1.0: molecular docking with deep learning (Andrew T. McNutt et al, 2021)](https://link.springer.com/article/10.1186/s13321-021-00522-2), 是结合传统搜索和卷积神经网络的分子对接工具. 它在给定的蛋白质三维结构中搜索配体的候选姿态, 再用 CNN (卷积神经网络) 给姿态打分. 在这次 PoseBusters 对比中, GNINA 的搜索区域由实验已知的结合口袋确定.  
+**DiffDock-L**: [Deep Confident Steps to New Pockets: Strategies for Docking Generalization (Gabriele Corso et al, 2024)](https://arxiv.org/abs/2402.18396), 是 DiffDock 的扩展版, 属于基于扩散模型的分子对接工具. 给它蛋白质三维结构和小分子, 它逐步调整配体的位置、朝向和可旋转键, 生成多个结合姿态, 再用置信度模型排序.  
