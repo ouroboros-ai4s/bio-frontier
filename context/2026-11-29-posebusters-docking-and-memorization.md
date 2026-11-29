@@ -44,3 +44,13 @@ tags:
 **ESMFold2**: [Language Modeling Materializes a World Model of Protein Biology (Salvatore Candido et al, 2026)](https://www.biorxiv.org/content/10.64898/2026.06.03.729735v1.full), complex structure prediction model. Minji Lee 给它蛋白质序列和小分子信息, 让它同时预测蛋白质的三维结构和配体的结合姿态. 这叫 cofolding (共折叠).  
 **GNINA**: [GNINA 1.0: molecular docking with deep learning (Andrew T. McNutt et al, 2021)](https://link.springer.com/article/10.1186/s13321-021-00522-2), 是结合传统搜索和卷积神经网络的分子对接工具. 它在给定的蛋白质三维结构中搜索配体的候选姿态, 再用 CNN (卷积神经网络) 给姿态打分. 在这次 PoseBusters 对比中, GNINA 的搜索区域由实验已知的结合口袋确定.  
 **DiffDock-L**: [Deep Confident Steps to New Pockets: Strategies for Docking Generalization (Gabriele Corso et al, 2024)](https://arxiv.org/abs/2402.18396), 是 DiffDock 的扩展版, 属于基于扩散模型的分子对接工具. 给它蛋白质三维结构和小分子, 它逐步调整配体的位置、朝向和可旋转键, 生成多个结合姿态, 再用置信度模型排序.  
+
+Blog 开头提到的 1,600 美元是她开展这项研究的整体开销, 原文没有逐项拆账. 这 40 例里有 26 例的首选姿态达到配体 $\mathrm{RMSD} \leq 2 \text{Å}$, 所以把失败案例的开销也算进去, 每得到一个命中约花 $5.60. 如果还要求通过配体的 PoseBusters 检查, 命中数是 25 例, 对应约 **5.82 美元/命中**. 省掉 GPU 采购和运维, 与降低每个合格结果的成本, 是两笔账. 在这批案例里, GNINA 命中 $28/40$, 作者称它更便宜, 但没给出同口径的单例成本. GNINA 还事先获得了已知口袋的搜索框, 所以这组结果也无法直接回答, 在同样的盲对接条件下哪种方法更省.
+
+`The audit flagged **protein family recognition in 80%, remembered binding site residues in 45%, and remembered interactions in 50% of cases**.` 这三个比例是 **GPT-6 Luna 逐例审计后, 按案例计数得出的**. Minji Lee 让 GPT-6 Astra 在完成对接后写一份决策报告, 再让 GPT-6 Luna 检查保存的报告和工具调用记录, 判断每类行为是否出现, [逐例审计](https://huggingface.co/datasets/haewonc/gpt6-docking-study/tree/main/traces/posebusters_c2). 同一个案例可以同时命中多个类别.
+
+| 审计类别 | 标为 present | 比例 |
+| --- | --- | --- |
+| 识别出蛋白质家族 | $32/40$ | 80% |
+| 援引记忆中的结合位点残基 | $18/40$ | 45% |
+| 援引记忆中的结合相互作用 | $20/40$ | 50% |
