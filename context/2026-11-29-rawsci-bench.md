@@ -16,7 +16,6 @@ RawSci-Bench 是一套跨领域预测基准. 它把本来用来评估专用模�
 > The official test split, answer key and scorer of each benchmark are retained, so that all answers are evaluated with the metric that is used to rank the specialists in that field.  
 > 每项基准保留官方测试切分、标准答案和评分器, 因此所有答案都用该领域为专用模型排名时采用的指标评估.
 
-
 **一题怎样出和判.** 项目从各基准的官方测试切分随机抽取测试单元, 通常每项 40 个, 两个较小的切分分别取 32 个和 20 个. 一个测试单元可以是一份分子的核磁共振峰表、一份细胞的基因表达记录, 或一段心电图. 每次单独给模型一个单元的记录和对应问题, 由模型在一次调用中返回答案. 运行从空目录开始, 禁止工具、代码执行和网页检索, 不提供示例, 也没有针对任务微调. 各基准对输出的要求和原生评分指标各不相同. *pp. 3-4*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=3>
 
 **这里的 raw 指什么.** 模型看到的是被评测任务采用的记录本身. 以核磁共振为例, 题目给的是整理后的氢谱、碳谱峰表. 单细胞分类给的是按表达量排序的基因列表. 心电图则以多导联波形数据输入. 前两类记录的信息已经经过提取或筛选, 所以这一评测检验的是模型能否用给定表示完成任务. 它对模型如何处理峰提取前的原始谱图或完整表达矩阵提供不了直接证据. *pp. 3-6*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=3>
@@ -29,7 +28,6 @@ RawSci-Bench 是一套跨领域预测基准. 它把本来用来评估专用模�
 >
 > Among single models, Claude Fable 5.2 reached the highest counts (12 and 19 of 48), followed by Gemini 4 Neon and Claude Opus 5.5 (Fig. 2d,e).  
 > 在单个模型中, Claude Fable 5.2 的两项计数最高, 分别是 48 项中的 12 项和 19 项, 之后是 Gemini 4 Neon 和 Claude Opus 5.5 (图 2d、e).
-
 
 **专用模型的成绩从哪里来.** 作者按同一测试切分、指标和输入记录的要求收集已发表成绩. 六项基准的专用模型采用了不同协议, 因此只展示通用模型成绩, 不参与排名. 剩下 48 项共收录 **1,667 条成绩**. 同一种方法的不同配置可以贡献多条成绩, 而不同基准收录的条目数差别很大. 因此跨任务合计的胜过条目数容易受到收录量大的榜单影响. *pp. 4-5, 20*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=4>
 
@@ -44,7 +42,6 @@ RawSci-Bench 是一套跨领域预测基准. 它把本来用来评估专用模�
 > Claude Fable 5.2 determined 34 of the 40 structures; the seven models determined between 11 and 34.  
 > Claude Fable 5.2 正确识别了 40 个结构中的 34 个, 七个模型各自答对的数量介于 11 和 34 之间.
 
-
 **NMR 结构识别.** NMRArena 给模型同一个分子的氢谱和碳谱峰表, 要求确定分子结构, 用是否与标准结构一致来计分. Claude Fable 5.2 在同一批 40 个分子上得到 **34/40 (85.0%)**, 专用模型 NMRPeak 得到 **20/40 (50.0%)**. 两者相差 **35.0 个百分点**, 配对区间支持这批样本上的优势. NMRPeak 在完整测试切分上的 **54.3%** 是另一项统计值. 这组证据能直接回答两个指定模型在同样本上的相对表现, 适用范围是这里的峰表任务和抽样分子. *pp. 5-6, 28*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=5> <https://kejunying.com/blog/general-models-raw-scientific-data/>
 
 **胰腺细胞类型识别.** 每题输入一个细胞表达量最高的 100 个基因, 要求判断细胞类型. 在抽到的 40 个胰腺细胞上, 七个模型中六个全部答对. 作者另从输入删除四个经典胰岛激素标记 `INS`、`GCG`、`PPY` 和 `SST`. 论文正文报告 Claude Opus 5.5 的准确率从 95% 降到 85%, GPT-6.2 Sol 从 100% 降到约 88%. 这说明经典标记提供了有用信息, 剩余基因列表也能支持不少正确分类. 这项对照只针对已抽中的胰腺细胞, 未测试迁移到复杂组织或独立表达数据时还能保留多少准确率. *pp. 6-7, Fig. 4e*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=6>
@@ -55,7 +52,6 @@ RawSci-Bench 是一套跨领域预测基准. 它把本来用来评估专用模�
 >
 > Without the record, the share of correct answers on the 29 benchmarks scored as correct or incorrect per unit fell to 27% for each model, from 55% to 62% with the record (Fig. 4c).  
 > 在按每个单元答对或答错来计分的 29 项基准中, 有记录时三个受测模型的正确率为 55% 至 62%. 去掉记录后, 每个模型的正确率都降到 27% (图 4c).
-
 
 **拿掉记录, 其他条件保留.** 作者让 Claude Opus 5.5、GPT-6.2 Sol 和 Gemini 4 Neon 重答同一批单元, 保留题目和上下文, 只删除测量记录. 143 组可计算配对区间的模型与基准组合中, 95 组去掉记录后分数下降且区间排除零, 提升且区间排除零的有 0 组. 这个对照能定位输入的贡献, 但只凭这一结果还无法区分模型是从记录推导答案, 还是用记录识别它在训练中见过的对象. *p. 6, Fig. 4a-c*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=6>
 
@@ -69,7 +65,6 @@ RawSci-Bench 是一套跨领域预测基准. 它把本来用来评估专用模�
 >
 > All 14 benchmarks on which the best model ranked at the top of the list have sparse or symbolic records.  
 > 表现最好的通用模型在 14 项基准上达到专用榜单的最高成绩, 这 14 项的输入都是稀疏记录或符号记录.
-
 
 **输入形式与表现的关系.** 在 48 项可排名基准中, 36 项使用稀疏或符号记录, 12 项使用密集记录. 前者包括序列、化学字符串、峰表和表格, 后者包括高密度波形和图像. 逐项取表现最好的通用模型, 在两组中进入专用成绩前半区的计数分别是 **20/36 和 0/12**. 例如在十二导联心电图任务上, 原报道所列的最佳通用模型宏平均 AUROC 为 0.865, 专用模型成绩的下端为 0.896. 宏平均 AUROC 先算各类别的区分能力, 再对类别等权平均. *pp. 5, 8-9, Fig. 5*. <https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf#page=8> <https://albert-ying.github.io/RawSci-Bench/>
 
