@@ -36,15 +36,7 @@
   .heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 26px; }
   h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -.045em; }
   .range { margin: 0 0 5px; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 22px; margin-bottom: 13px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-  .tab, .pan {
-    color: var(--muted); border: 1px solid transparent; border-radius: 6px;
-    background: transparent; padding: 8px 13px;
-  }
-  .tab[aria-selected="true"] { background: var(--panel); color: var(--text); border-color: var(--faint); }
-  .tab:hover, .pan:hover:not(:disabled) { color: var(--text); background: var(--border); }
-  .keys { color: var(--muted); font-size: 12px; margin: 0; }
+  .keys { color: var(--muted); font-size: 12px; margin: 0 0 13px; text-align: right; }
   kbd { font: 12px var(--mono); color: var(--text); }
   .board {
     border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
@@ -63,7 +55,7 @@
     height: var(--lane-height); display: flex; flex-direction: column; justify-content: center;
     align-items: start; padding: 0 20px; border-bottom: 1px solid var(--border);
   }
-  .org-label strong { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+  .org-label strong { font: 21px/1.08 var(--serif); overflow-wrap: anywhere; }
   .org-label small { margin-top: 7px; color: var(--muted); font: 11px var(--mono); }
   .org-label::before { content: ""; width: 18px; height: 2px; background: var(--org); margin-bottom: 9px; }
   .scroll {
@@ -73,16 +65,22 @@
   .scroll:focus-visible { outline-offset: -3px; }
   .scroll.dragging, .scroll.dragging * { cursor: grabbing; user-select: none; }
   .chart { position: relative; width: var(--chart-width); isolation: isolate; }
-  .axis { height: var(--axis-height); border-bottom: 1px solid var(--border); position: relative; }
+  .axis {
+    height: var(--axis-height); border-bottom: 1px solid var(--border); position: relative;
+    background: var(--daily-ticks) right bottom / var(--ruler-width) 5px no-repeat;
+  }
   .ticks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-  .tick { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid #a7a4ac14; }
+  .tick { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid transparent; }
   .tick time { position: absolute; top: 33px; left: 6px; color: var(--muted); font: 10px var(--mono); white-space: nowrap; }
   .tick.month { border-color: #a7a4ac33; }
-  .tick.month time { top: 13px; color: var(--text); font-size: 12px; letter-spacing: .03em; }
-  .lane { height: var(--lane-height); border-bottom: 1px solid var(--border); position: relative; }
+  .tick.month time { top: 13px; color: var(--yellow); font-size: 12px; letter-spacing: .03em; }
+  .lane {
+    height: var(--lane-height); border-bottom: 1px solid var(--border); position: relative;
+    background: var(--daily-ticks) right center / var(--ruler-width) 9px no-repeat;
+  }
   .lane::before {
     content: ""; position: absolute; left: 0; right: 0; top: 50%;
-    border-top: 1px solid color-mix(in srgb, var(--org) 46%, transparent);
+    border-top: 1px dotted color-mix(in srgb, var(--org) 46%, transparent);
   }
   .event { position: absolute; left: var(--x); top: calc(50% + var(--dy)); z-index: 3; }
   .event:focus-within { z-index: 4; }
@@ -91,22 +89,26 @@
   .event.below { --stem-top: 0px; --stem-bottom: -20px; }
   .dot {
     position: absolute; left: -5px; top: -5px; width: 10px; height: 10px;
-    border: 2px solid var(--org); border-radius: 50%; background: var(--org);
+    border: 2px solid var(--org); border-radius: 50%; background: var(--panel);
   }
   .event.shared .dot { border-color: var(--yellow); }
   .label {
     position: absolute; left: 0; width: max-content; max-width: 276px;
-    display: block; padding: 6px 10px; text-decoration: none; font-size: 13px; line-height: 1.33;
-    color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 5px;
+    display: block; padding: 3px 9px 4px; text-decoration: none; line-height: 1.33;
+    background: var(--panel); border-left: 1px solid var(--faint);
     overflow-wrap: anywhere;
   }
   .above .label { bottom: 20px; }
   .below .label { top: 20px; }
   .label time { color: var(--org); display: block; font: 10px var(--mono); margin-bottom: 3px; }
-  .label span { font-weight: 530; }
+  .label span { font: italic 16px/1.16 var(--serif); }
   .label:hover { text-decoration: underline; text-underline-offset: 3px; }
   .navpan { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
-  .pan { width: 34px; height: 32px; padding: 0; font-size: 17px; color: var(--text); border-color: var(--border); }
+  .pan {
+    width: 34px; height: 32px; padding: 0; font-size: 17px; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; background: transparent;
+  }
+  .pan:hover:not(:disabled) { background: var(--border); }
   .pan:disabled { color: var(--faint); cursor: default; }
   .minimap { position: relative; height: 23px; flex: 1; background: var(--rail); border-radius: 4px; }
   .mini-mark, .window { position: absolute; pointer-events: none; }
@@ -117,58 +119,15 @@
   .sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin: 13px 0 0; font-size: 12px; color: var(--muted); }
   .sources a { text-decoration-color: var(--faint); text-underline-offset: 3px; }
 
-  /* 档案 */
-  [data-design="ledger"] .lane:nth-of-type(odd) { background: var(--rail); }
-  [data-design="ledger"] .label { border-left-color: var(--org); }
-
-  /* 轨道 */
-  [data-design="rail"] .axis, [data-design="rail"] .lane { background-color: #231b2e; }
-  [data-design="rail"] .lane::before { border-color: var(--org); box-shadow: 0 0 8px color-mix(in srgb, var(--org) 44%, transparent); }
-  [data-design="rail"] .dot { box-shadow: 0 0 10px color-mix(in srgb, var(--org) 65%, transparent); }
-  [data-design="rail"] .label { border-color: transparent; background: #231b2e; padding: 4px 7px; }
-  [data-design="rail"] .tick:not(.month) { border-color: transparent; }
-
-  /* 色带 */
-  [data-design="bands"] .lane, [data-design="bands"] .org-label {
-    background: color-mix(in srgb, var(--org) 7%, var(--panel));
-  }
-  [data-design="bands"] .label {
-    background: color-mix(in srgb, var(--org) 16%, var(--panel));
-    border-color: color-mix(in srgb, var(--org) 37%, var(--border)); border-radius: 2px 11px 11px 2px;
-  }
-  [data-design="bands"] .dot { border-radius: 1px; transform: rotate(45deg); }
-  [data-design="bands"] .tick.month { background: #ffffff03; width: var(--month-width); }
-
-  /* 展签 */
-  [data-design="margin"] .lane::before { border-top-style: dotted; opacity: .85; }
-  [data-design="margin"] .label { background: var(--panel); border: 0; border-left: 1px solid var(--faint); border-radius: 0; padding: 3px 9px 4px; }
-  [data-design="margin"] .label span { font: italic 16px/1.16 var(--serif); }
-  [data-design="margin"] .dot { background: var(--panel); }
-  [data-design="margin"] .org-label strong { font: 21px/1.08 var(--serif); }
-  [data-design="margin"] .tick:not(.month) { border-color: transparent; }
-
-  /* 刻度 */
-  [data-design="ruler"] .axis {
-    background-image: repeating-linear-gradient(to right, #a7a4ac70 0 1px, transparent 1px var(--day));
-    background-size: auto 5px; background-position: var(--inset) bottom; background-repeat: repeat-x;
-  }
-  [data-design="ruler"] .lane {
-    background: repeating-linear-gradient(to right, #a7a4ac33 0 1px, transparent 1px var(--day)) var(--inset) center / auto 11px repeat-x;
-  }
-  [data-design="ruler"] .label { border-left: 3px solid var(--org); border-radius: 0; background: var(--rail); }
-  [data-design="ruler"] .dot { border-radius: 0; width: 7px; left: -3.5px; }
-  [data-design="ruler"] .tick.month time { color: var(--yellow); }
   @media (max-width: 680px) {
     :root { --gutter: 90px; --lane-height: 244px; }
     main { padding-top: 20px; }
     .heading { display: block; margin-bottom: 16px; }
     .range { margin-top: 8px; }
-    .tab { padding-inline: 9px; }
     .org-label, .axis-key { padding-inline: 8px; }
-    .org-label strong { font-size: 12px; }
+    .org-label strong { font-size: 16px; }
     .label { max-width: min(258px, calc(100vw - var(--gutter) - 56px)); font-size: 12px; }
-    [data-design="margin"] .org-label strong { font-size: 16px; }
-    [data-design="margin"] .label span { font-size: 14px; }
+    .label span { font-size: 14px; }
   }
   @media (max-width: 370px) {
     :root { --lane-height: 272px; }
@@ -178,20 +137,11 @@
 <body>
 <main>
   <header class="heading">
-    <h1>研究时间线</h1>
+    <h1 id="timeline-title">研究时间线</h1>
     <p class="range"><time datetime="2026-05-16">2026-05-16</time> – <time datetime="2026-12-08">2026-12-08</time></p>
   </header>
-  <div class="toolbar">
-    <div class="tabs" role="tablist" aria-label="时间线样式">
-      <button class="tab" id="tab-ledger" role="tab" aria-controls="board" aria-selected="true" data-design="ledger">档案</button>
-      <button class="tab" id="tab-rail" role="tab" aria-controls="board" aria-selected="false" data-design="rail" tabindex="-1">轨道</button>
-      <button class="tab" id="tab-bands" role="tab" aria-controls="board" aria-selected="false" data-design="bands" tabindex="-1">色带</button>
-      <button class="tab" id="tab-margin" role="tab" aria-controls="board" aria-selected="false" data-design="margin" tabindex="-1">展签</button>
-      <button class="tab" id="tab-ruler" role="tab" aria-controls="board" aria-selected="false" data-design="ruler" tabindex="-1">刻度</button>
-    </div>
-    <p class="keys"><kbd>← →</kbd> 或拖动平移　<kbd>↑ ↓</kbd> 切换样式</p>
-  </div>
-  <section class="board" id="board" data-design="ledger" role="tabpanel" aria-labelledby="tab-ledger">
+  <p class="keys"><kbd>← →</kbd> 或拖动平移</p>
+  <section class="board" aria-labelledby="timeline-title">
     <div class="timeline">
       <div class="gutter" id="gutter"><div class="axis-key">2026 / 日期</div></div>
       <div class="scroll" id="scroll" role="region" aria-label="按日期排列的研究来源" tabindex="0">
@@ -257,7 +207,6 @@
   const chartWidth = inset + (end - start) / day * pixelsPerDay;
   const dateX = date => inset + (Date.parse(date) - start) / day * pixelsPerDay;
 
-  const board = document.querySelector("#board");
   const scroll = document.querySelector("#scroll");
   const chart = document.querySelector("#chart");
   const ticks = document.querySelector("#ticks");
@@ -267,12 +216,9 @@
   const visibleRange = document.querySelector("#visible-range");
   const earlier = document.querySelector("#earlier");
   const later = document.querySelector("#later");
-  const tabs = Array.from(document.querySelectorAll(".tab"));
-  let active = 0;
-
   chart.style.setProperty("--chart-width", chartWidth + "px");
-  chart.style.setProperty("--day", pixelsPerDay + "px");
-  chart.style.setProperty("--inset", inset + "px");
+  chart.style.setProperty("--ruler-width", (chartWidth - inset) + "px");
+  chart.style.setProperty("--daily-ticks", "repeating-linear-gradient(to right, #a7a4ac70 0 1px, transparent 1px " + pixelsPerDay + "px)");
 
   for (let date = start; date < end; date += day) {
     const current = new Date(date);
@@ -283,8 +229,6 @@
     const tick = document.createElement("div");
     tick.className = dayOfMonth === 1 ? "tick month" : "tick";
     tick.style.setProperty("--x", dateX(isoDate) + "px");
-    const nextMonth = Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1);
-    tick.style.setProperty("--month-width", (nextMonth - date) / day * pixelsPerDay + "px");
 
     const text = document.createElement("time");
     text.dateTime = isoDate;
@@ -351,18 +295,6 @@
     chart.append(lane);
   }
 
-  function switchDesign(index, focusTab = false) {
-    active = (index + tabs.length) % tabs.length;
-    const selected = tabs[active];
-    board.dataset.design = selected.dataset.design;
-    board.setAttribute("aria-labelledby", selected.id);
-    for (const tab of tabs) {
-      tab.setAttribute("aria-selected", String(tab === selected));
-      tab.tabIndex = tab === selected ? 0 : -1;
-    }
-    if (focusTab) selected.focus({ preventScroll: true });
-  }
-
   function updateNavigation() {
     const max = scroll.scrollWidth - scroll.clientWidth;
     positionControl.max = Math.max(max, 0);
@@ -377,7 +309,6 @@
     scroll.scrollLeft += direction * 7 * pixelsPerDay;
   }
 
-  tabs.forEach((tab, index) => tab.addEventListener("click", () => switchDesign(index)));
   earlier.addEventListener("click", () => pan(-1));
   later.addEventListener("click", () => pan(1));
   positionControl.addEventListener("input", () => { scroll.scrollLeft = positionControl.valueAsNumber; });
@@ -390,9 +321,6 @@
     if (key === "ArrowLeft" || key === "ArrowRight") {
       event.preventDefault();
       pan(key === "ArrowLeft" ? -1 : 1);
-    } else if (key === "ArrowUp" || key === "ArrowDown") {
-      event.preventDefault();
-      switchDesign(active + (key === "ArrowUp" ? -1 : 1), tabs.includes(document.activeElement));
     }
   });
 
