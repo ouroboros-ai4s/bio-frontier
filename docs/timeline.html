@@ -37,8 +37,29 @@
   .heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 26px; }
   h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -.045em; }
   .range { margin: 0 0 5px; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
-  .keys { color: var(--muted); font-size: 12px; margin: 0 0 13px; text-align: right; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+  .keys { color: var(--muted); font-size: 12px; margin: 0; }
   kbd { font: 12px var(--mono); color: var(--text); }
+  .lane-filter { position: relative; z-index: 5; }
+  .lane-filter summary {
+    width: fit-content; cursor: pointer; padding: 6px 10px; color: var(--text);
+    background: var(--panel); border: 1px solid var(--faint); border-radius: 6px;
+  }
+  .lane-filter summary::marker { color: var(--muted); }
+  .filter-count { margin-left: 5px; color: var(--muted); font: 11px var(--mono); }
+  .filter-panel {
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 206px;
+    padding: 6px; border: 1px solid var(--faint); border-radius: 8px;
+    background: var(--panel); box-shadow: 0 12px 28px #171520b0;
+  }
+  .filter-option { display: flex; align-items: center; gap: 8px; padding: 7px 9px; cursor: pointer; }
+  .filter-option:hover, .clear-filter:hover { background: var(--border); border-radius: 4px; }
+  .filter-option input { margin: 0; accent-color: var(--org); cursor: pointer; }
+  .clear-filter {
+    display: block; width: 100%; margin-top: 4px; padding: 7px 9px; text-align: left;
+    color: var(--muted); background: transparent; border: 0; border-top: 1px solid var(--border);
+  }
+  .empty-lanes { margin: 0; padding: 20px; color: var(--muted); text-align: center; }
   .board {
     border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
     background: var(--panel); box-shadow: 0 16px 44px #17152078;
@@ -57,6 +78,7 @@
     height: var(--lane-size, var(--lane-height)); display: flex; flex-direction: column; justify-content: center;
     align-items: start; padding: 0 20px; border-bottom: 1px solid var(--border);
   }
+  .org-label[hidden] { display: none; }
   .org-label strong { font: 21px/1.08 var(--serif); overflow-wrap: anywhere; }
   .org-label small { margin-top: 7px; color: var(--muted); font: 11px var(--mono); }
   .org-label::before { content: ""; width: 18px; height: 2px; background: var(--org); margin-bottom: 9px; }
@@ -125,8 +147,6 @@
   .window { top: 0; bottom: 0; border: 1px solid var(--faint); background: #a7a4ac18; border-radius: 4px; }
   .minimap input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: ew-resize; }
   .minimap:focus-within { outline: 2px solid var(--yellow); outline-offset: 2px; }
-  .sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin: 13px 0 0; font-size: 12px; color: var(--muted); }
-  .sources a { text-decoration-color: var(--faint); text-underline-offset: 3px; }
 
   @media (max-width: 680px) {
     :root { --gutter: 90px; --lane-height: 244px; --tier-gap: 132px; }
@@ -149,7 +169,16 @@
     <h1 id="timeline-title">研究时间线</h1>
     <p class="range"><time datetime="2026-05-16">2026-05-16</time> – <time datetime="2026-12-08">2026-12-08</time></p>
   </header>
-  <p class="keys"><kbd>← →</kbd> 或拖动平移</p>
+  <div class="controls">
+    <details class="lane-filter" id="lane-filter">
+      <summary>显示轨道<span class="filter-count" id="filter-count"></span></summary>
+      <div class="filter-panel">
+        <div id="lane-options"></div>
+        <button class="clear-filter" type="button" id="clear-lanes">全部取消</button>
+      </div>
+    </details>
+    <p class="keys"><kbd>← →</kbd> 或拖动平移</p>
+  </div>
   <section class="board" aria-labelledby="timeline-title">
     <div class="timeline">
       <div class="gutter" id="gutter"><div class="axis-key">2026 / 日期</div></div>
@@ -160,6 +189,7 @@
         </div>
       </div>
     </div>
+    <p class="empty-lanes" id="empty-lanes" hidden>未选择轨道</p>
     <div class="navpan">
       <button class="pan" type="button" id="earlier" aria-label="向较早日期移动">←</button>
       <div class="minimap" id="minimap">
@@ -169,10 +199,6 @@
       <button class="pan" type="button" id="later" aria-label="向较晚日期移动">→</button>
     </div>
   </section>
-  <p class="sources">
-    <span>OpenAI 和其他来源取自仓库时间表。Ligo 和 Phylo 采用官网研究索引所列日期。</span>
-    <span><a href="../TIMELINE.md">仓库时间表</a> · <a href="https://research.ligo.bio/">Ligo Research</a> · <a href="https://phylo.bio/research">Phylo Research</a></span>
-  </p>
 </main>
 <script>
   const organizations = [
@@ -236,6 +262,11 @@
   const visibleRange = document.querySelector("#visible-range");
   const earlier = document.querySelector("#earlier");
   const later = document.querySelector("#later");
+  const laneFilter = document.querySelector("#lane-filter");
+  const laneOptions = document.querySelector("#lane-options");
+  const filterCount = document.querySelector("#filter-count");
+  const emptyLanes = document.querySelector("#empty-lanes");
+  const laneControls = [];
   chart.style.setProperty("--chart-width", chartWidth + "px");
   chart.style.setProperty("--ruler-width", (chartWidth - inset) + "px");
   chart.style.setProperty("--daily-ticks", "repeating-linear-gradient(to right, #a7a4ac70 0 1px, transparent 1px " + pixelsPerDay + "px)");
@@ -272,6 +303,7 @@
     lane.setAttribute("aria-label", org.name);
 
     const tierEnds = [];
+    const marks = [];
     for (const [index, [date, title, url, byline]] of org.entries.entries()) {
       const x = dateX(date);
       const sharedDate = org.entries[index - 1]?.[0] === date || org.entries[index + 1]?.[0] === date;
@@ -315,6 +347,7 @@
       mark.style.setProperty("--left", (100 * x / chartWidth) + "%");
       mark.style.setProperty("--row", (4 + row * 6) + "px");
       minimap.prepend(mark);
+      marks.push(mark);
     }
     const extraTiers = Math.floor((tierEnds.length - 1) / 2);
     if (extraTiers > 0) {
@@ -323,7 +356,43 @@
       heading.style.setProperty("--lane-size", height);
     }
     chart.append(lane);
+
+    const option = document.createElement("label");
+    option.className = "filter-option " + org.key;
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.defaultChecked = true;
+    checkbox.addEventListener("change", updateLanes);
+    option.append(checkbox, org.name);
+    laneOptions.append(option);
+    laneControls.push({ checkbox, lane, heading, marks });
   }
+
+  function updateLanes() {
+    let visible = 0;
+    for (const { checkbox, lane, heading, marks } of laneControls) {
+      lane.hidden = heading.hidden = !checkbox.checked;
+      for (const mark of marks) mark.hidden = lane.hidden;
+      if (checkbox.checked) visible += 1;
+    }
+    filterCount.textContent = visible + "/" + laneControls.length;
+    emptyLanes.hidden = visible > 0;
+  }
+
+  document.querySelector("#clear-lanes").addEventListener("click", () => {
+    for (const { checkbox } of laneControls) checkbox.checked = false;
+    updateLanes();
+  });
+  document.addEventListener("click", event => {
+    if (laneFilter.open && !laneFilter.contains(event.target)) laneFilter.open = false;
+  });
+  laneFilter.addEventListener("keydown", event => {
+    if (event.key === "Escape" && laneFilter.open) {
+      laneFilter.open = false;
+      laneFilter.querySelector("summary").focus();
+    }
+  });
+  updateLanes();
 
   function updateNavigation() {
     const max = scroll.scrollWidth - scroll.clientWidth;
