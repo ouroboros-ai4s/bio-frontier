@@ -24,6 +24,7 @@
     --serif: "Instrument Serif", Georgia, serif;
     --axis-height: 56px;
     --lane-height: 232px;
+    --tier-gap: 112px;
     --gutter: 160px;
   }
   * { box-sizing: border-box; }
@@ -45,6 +46,7 @@
   .openai { --org: var(--coral); }
   .ligo { --org: var(--pink); }
   .phylo { --org: var(--mint); }
+  .other { --org: var(--yellow); }
   .timeline { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); }
   .gutter { background: var(--panel); border-right: 1px solid var(--border); z-index: 1; }
   .axis-key {
@@ -52,7 +54,7 @@
     color: var(--muted); font: 11px var(--mono); border-bottom: 1px solid var(--border);
   }
   .org-label {
-    height: var(--lane-height); display: flex; flex-direction: column; justify-content: center;
+    height: var(--lane-size, var(--lane-height)); display: flex; flex-direction: column; justify-content: center;
     align-items: start; padding: 0 20px; border-bottom: 1px solid var(--border);
   }
   .org-label strong { font: 21px/1.08 var(--serif); overflow-wrap: anywhere; }
@@ -75,32 +77,39 @@
   .tick.month { border-color: #a7a4ac33; }
   .tick.month time { top: 13px; color: var(--yellow); font-size: 12px; letter-spacing: .03em; }
   .lane {
-    height: var(--lane-height); border-bottom: 1px solid var(--border); position: relative;
+    height: var(--lane-size, var(--lane-height)); border-bottom: 1px solid var(--border); position: relative;
     background: var(--daily-ticks) right center / var(--ruler-width) 9px no-repeat;
   }
   .lane::before {
     content: ""; position: absolute; left: 0; right: 0; top: 50%;
     border-top: 1px dotted color-mix(in srgb, var(--org) 46%, transparent);
   }
-  .event { position: absolute; left: var(--x); top: calc(50% + var(--dy)); z-index: 3; }
-  .event:focus-within { z-index: 4; }
-  .event::before { content: ""; position: absolute; top: var(--stem-top, 0px); bottom: var(--stem-bottom, 0px); left: 0; border-left: 1px solid var(--org); opacity: .66; }
-  .event.above { --stem-top: -20px; --stem-bottom: 0px; }
-  .event.below { --stem-top: 0px; --stem-bottom: -20px; }
+  .event {
+    position: absolute; left: var(--x); top: calc(50% + var(--dy));
+    --stem-length: calc(20px + var(--tier) * var(--tier-gap));
+  }
+  .event:focus-within .label { z-index: 4; }
+  .event::before {
+    content: ""; position: absolute; top: var(--stem-top, 0px); bottom: var(--stem-bottom, 0px);
+    left: 0; border-left: 1px solid var(--org); opacity: .66; z-index: 2;
+  }
+  .event.above { --stem-top: calc(-1 * var(--stem-length)); }
+  .event.below { --stem-bottom: calc(-1 * var(--stem-length)); }
   .dot {
     position: absolute; left: -5px; top: -5px; width: 10px; height: 10px;
-    border: 2px solid var(--org); border-radius: 50%; background: var(--panel);
+    border: 2px solid var(--org); border-radius: 50%; background: var(--panel); z-index: 3;
   }
   .event.shared .dot { border-color: var(--yellow); }
   .label {
     position: absolute; left: 0; width: max-content; max-width: 276px;
     display: block; padding: 3px 9px 4px; text-decoration: none; line-height: 1.33;
-    background: var(--panel); border-left: 1px solid var(--faint);
+    background: var(--panel); border-left: 1px solid var(--faint); z-index: 3;
     overflow-wrap: anywhere;
   }
-  .above .label { bottom: 20px; }
-  .below .label { top: 20px; }
-  .label time { color: var(--org); display: block; font: 10px var(--mono); margin-bottom: 3px; }
+  .above .label { bottom: var(--stem-length); }
+  .below .label { top: var(--stem-length); }
+  .label small { display: block; color: var(--muted); font: 10px/1.3 var(--mono); margin-bottom: 3px; }
+  .label time { color: var(--org); }
   .label span { font: italic 16px/1.16 var(--serif); }
   .label:hover { text-decoration: underline; text-underline-offset: 3px; }
   .navpan { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
@@ -110,7 +119,7 @@
   }
   .pan:hover:not(:disabled) { background: var(--border); }
   .pan:disabled { color: var(--faint); cursor: default; }
-  .minimap { position: relative; height: 23px; flex: 1; background: var(--rail); border-radius: 4px; }
+  .minimap { position: relative; height: 29px; flex: 1; background: var(--rail); border-radius: 4px; }
   .mini-mark, .window { position: absolute; pointer-events: none; }
   .mini-mark { left: var(--left); top: var(--row); width: 2px; height: 4px; background: var(--org); }
   .window { top: 0; bottom: 0; border: 1px solid var(--faint); background: #a7a4ac18; border-radius: 4px; }
@@ -120,7 +129,7 @@
   .sources a { text-decoration-color: var(--faint); text-underline-offset: 3px; }
 
   @media (max-width: 680px) {
-    :root { --gutter: 90px; --lane-height: 244px; }
+    :root { --gutter: 90px; --lane-height: 244px; --tier-gap: 132px; }
     main { padding-top: 20px; }
     .heading { display: block; margin-bottom: 16px; }
     .range { margin-top: 8px; }
@@ -130,7 +139,7 @@
     .label span { font-size: 14px; }
   }
   @media (max-width: 370px) {
-    :root { --lane-height: 272px; }
+    :root { --lane-height: 272px; --tier-gap: 150px; }
   }
 </style>
 </head>
@@ -161,7 +170,7 @@
     </div>
   </section>
   <p class="sources">
-    <span>OpenAI 取自仓库时间表。Ligo 和 Phylo 采用官网研究索引所列日期。</span>
+    <span>OpenAI 和其他来源取自仓库时间表。Ligo 和 Phylo 采用官网研究索引所列日期。</span>
     <span><a href="../TIMELINE.md">仓库时间表</a> · <a href="https://research.ligo.bio/">Ligo Research</a> · <a href="https://phylo.bio/research">Phylo Research</a></span>
   </p>
 </main>
@@ -195,6 +204,17 @@
         ["2026-09-10", "AutoScreen: AI Co-Scientist System for Target Discovery in Functional Genomics", "https://phylo.bio/papers/autoscreen.pdf"],
         ["2026-11-11", "Finetuning Open Models' Scientific Behavior with Steering Vectors", "https://phylo.bio/research/steering-open-models"],
         ["2026-12-08", "LLMs can learn PDB files and 3D geometry", "https://phylo.bio/research/llm-protein-structure"]
+      ]
+    },
+    {
+      key: "other", name: "其他研究与报道",
+      entries: [
+        ["2026-11-16", "Claude was Trained on Protein Sequences at Scale", "https://xinmingtu.cn/blog/2026/claude-opus-5-5-protein-sequences/", "Xinming Tu 等"],
+        ["2026-11-24", "Watch out, AlphaFold: Claude’s and ChatGPT’s new biology skills wow scientists", "https://doi.org/10.1038/d41586-026-03836-z", "Nature"],
+        ["2026-11-26", "LLMs reason directly on raw scientific data, matching domain expert models", "https://kejunying.com/blog/general-models-raw-scientific-data/", "Kejun Albert Ying"],
+        ["2026-11-27", "The new era of protein folding: Fable 5.2 beats all automated approaches in the pre-AlphaFold era", "https://zhengkid.github.io/dream-folding-bench/", "Dream-Folding-Bench 项目组"],
+        ["2026-11-27", "GPT memorizes blatantly but...", "https://haewonc.github.io/blog/2026/what-gpt-remembers-when-it-docks/", "Minji Lee"],
+        ["2026-11-28", "A benchmark of general language models on raw scientific records", "https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf", "Hanna Liu 等"]
       ]
     }
   ];
@@ -251,21 +271,22 @@
     lane.className = "lane " + org.key;
     lane.setAttribute("aria-label", org.name);
 
-    let upperLabelEnd = -Infinity;
-    let lowerLabelEnd = -Infinity;
-    for (const [index, [date, title, url]] of org.entries.entries()) {
+    const tierEnds = [];
+    for (const [index, [date, title, url, byline]] of org.entries.entries()) {
       const x = dateX(date);
       const sharedDate = org.entries[index - 1]?.[0] === date || org.entries[index + 1]?.[0] === date;
-      // Alternate tiers only when labels would otherwise collide. The date x never changes.
-      const above = x >= upperLabelEnd || x < lowerLabelEnd && upperLabelEnd <= lowerLabelEnd;
-      if (above) upperLabelEnd = x + 284;
-      else lowerLabelEnd = x + 284;
+      // Fill the nearest available tier, alternating above and below the date axis.
+      let slot = tierEnds.findIndex(end => x >= end);
+      if (slot < 0) slot = tierEnds.length;
+      tierEnds[slot] = x + 284;
+      const above = slot % 2 === 0;
 
       const event = document.createElement("div");
       event.className = "event " + (above ? "above" : "below") + (sharedDate ? " shared" : "");
       event.dataset.date = date;
       event.style.setProperty("--x", x + "px");
       event.style.setProperty("--dy", (sharedDate ? (above ? -6 : 6) : 0) + "px");
+      event.style.setProperty("--tier", Math.floor(slot / 2));
 
       const dot = document.createElement("span");
       dot.className = "dot";
@@ -279,9 +300,12 @@
       const dateLabel = document.createElement("time");
       dateLabel.dateTime = date;
       dateLabel.textContent = date;
+      const metadata = document.createElement("small");
+      metadata.append(dateLabel);
+      if (byline) metadata.append(" · " + byline);
       const titleLabel = document.createElement("span");
       titleLabel.textContent = title;
-      label.append(dateLabel, titleLabel);
+      label.append(metadata, titleLabel);
       event.append(dot, label);
       lane.append(event);
 
@@ -291,6 +315,12 @@
       mark.style.setProperty("--left", (100 * x / chartWidth) + "%");
       mark.style.setProperty("--row", (4 + row * 6) + "px");
       minimap.prepend(mark);
+    }
+    const extraTiers = Math.floor((tierEnds.length - 1) / 2);
+    if (extraTiers > 0) {
+      const height = "calc(var(--lane-height) + " + (2 * extraTiers) + " * var(--tier-gap))";
+      lane.style.setProperty("--lane-size", height);
+      heading.style.setProperty("--lane-size", height);
     }
     chart.append(lane);
   }
