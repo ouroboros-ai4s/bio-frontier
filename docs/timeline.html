@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>研究时间线 · Bio Frontier</title>
+<style>
+  :root {
+    /* .obsidian/themes/Synthwave '84/theme.css */
+    --canvas: #252334;
+    --panel: #241b2f;
+    --rail: #262335;
+    --border: #372b3d;
+    --text: #fff;
+    --muted: #a7a4ac;
+    --faint: #706a76;
+    --coral: #f97e72;
+    --pink: #ff7edb;
+    --mint: #94eebc;
+    --yellow: #f7dd71;
+    --sans: Inter, Geist, "Segoe UI", "Microsoft YaHei", sans-serif;
+    --mono: "IBM Plex Mono", Consolas, monospace;
+    --serif: "Instrument Serif", Georgia, serif;
+    --axis-height: 56px;
+    --lane-height: 232px;
+    --gutter: 160px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 14px var(--sans); }
+  button, input { font: inherit; }
+  a { color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+  main { max-width: 1680px; margin: 0 auto; padding: 38px clamp(16px, 4vw, 62px) 26px; }
+  .heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 26px; }
+  h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -.045em; }
+  .range { margin: 0 0 5px; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 22px; margin-bottom: 13px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tab, .pan {
+    color: var(--muted); border: 1px solid transparent; border-radius: 6px;
+    background: transparent; padding: 8px 13px;
+  }
+  .tab[aria-selected="true"] { background: var(--panel); color: var(--text); border-color: var(--faint); }
+  .tab:hover, .pan:hover:not(:disabled) { color: var(--text); background: var(--border); }
+  .keys { color: var(--muted); font-size: 12px; margin: 0; }
+  kbd { font: 12px var(--mono); color: var(--text); }
+  .board {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: var(--panel); box-shadow: 0 16px 44px #17152078;
+  }
+  .openai { --org: var(--coral); }
+  .ligo { --org: var(--pink); }
+  .phylo { --org: var(--mint); }
+  .timeline { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); }
+  .gutter { background: var(--panel); border-right: 1px solid var(--border); z-index: 1; }
+  .axis-key {
+    height: var(--axis-height); display: flex; align-items: center; padding: 0 20px;
+    color: var(--muted); font: 11px var(--mono); border-bottom: 1px solid var(--border);
+  }
+  .org-label {
+    height: var(--lane-height); display: flex; flex-direction: column; justify-content: center;
+    align-items: start; padding: 0 20px; border-bottom: 1px solid var(--border);
+  }
+  .org-label strong { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+  .org-label small { margin-top: 7px; color: var(--muted); font: 11px var(--mono); }
+  .org-label::before { content: ""; width: 18px; height: 2px; background: var(--org); margin-bottom: 9px; }
+  .scroll {
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scrollbar-color: var(--faint) var(--panel); scrollbar-width: thin; cursor: grab;
+  }
+  .scroll:focus-visible { outline-offset: -3px; }
+  .scroll.dragging, .scroll.dragging * { cursor: grabbing; user-select: none; }
+  .chart { position: relative; width: var(--chart-width); isolation: isolate; }
+  .axis { height: var(--axis-height); border-bottom: 1px solid var(--border); position: relative; }
+  .ticks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .tick { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid #a7a4ac14; }
+  .tick time { position: absolute; top: 33px; left: 6px; color: var(--muted); font: 10px var(--mono); white-space: nowrap; }
+  .tick.month { border-color: #a7a4ac33; }
+  .tick.month time { top: 13px; color: var(--text); font-size: 12px; letter-spacing: .03em; }
+  .lane { height: var(--lane-height); border-bottom: 1px solid var(--border); position: relative; }
+  .lane::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px solid color-mix(in srgb, var(--org) 46%, transparent);
+  }
+  .event { position: absolute; left: var(--x); top: calc(50% + var(--dy)); z-index: 3; }
+  .event:focus-within { z-index: 4; }
+  .event::before { content: ""; position: absolute; top: var(--stem-top, 0px); bottom: var(--stem-bottom, 0px); left: 0; border-left: 1px solid var(--org); opacity: .66; }
+  .event.above { --stem-top: -20px; --stem-bottom: 0px; }
+  .event.below { --stem-top: 0px; --stem-bottom: -20px; }
+  .dot {
+    position: absolute; left: -5px; top: -5px; width: 10px; height: 10px;
+    border: 2px solid var(--org); border-radius: 50%; background: var(--org);
+  }
+  .event.shared .dot { border-color: var(--yellow); }
+  .label {
+    position: absolute; left: 0; width: max-content; max-width: 276px;
+    display: block; padding: 6px 10px; text-decoration: none; font-size: 13px; line-height: 1.33;
+    color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 5px;
+    overflow-wrap: anywhere;
+  }
+  .above .label { bottom: 20px; }
+  .below .label { top: 20px; }
+  .label time { color: var(--org); display: block; font: 10px var(--mono); margin-bottom: 3px; }
+  .label span { font-weight: 530; }
+  .label:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .navpan { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
+  .pan { width: 34px; height: 32px; padding: 0; font-size: 17px; color: var(--text); border-color: var(--border); }
+  .pan:disabled { color: var(--faint); cursor: default; }
+  .minimap { position: relative; height: 23px; flex: 1; background: var(--rail); border-radius: 4px; }
+  .mini-mark, .window { position: absolute; pointer-events: none; }
+  .mini-mark { left: var(--left); top: var(--row); width: 2px; height: 4px; background: var(--org); }
+  .window { top: 0; bottom: 0; border: 1px solid var(--faint); background: #a7a4ac18; border-radius: 4px; }
+  .minimap input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: ew-resize; }
+  .minimap:focus-within { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin: 13px 0 0; font-size: 12px; color: var(--muted); }
+  .sources a { text-decoration-color: var(--faint); text-underline-offset: 3px; }
+
+  /* 档案 */
+  [data-design="ledger"] .lane:nth-of-type(odd) { background: var(--rail); }
+  [data-design="ledger"] .label { border-left-color: var(--org); }
+
+  /* 轨道 */
+  [data-design="rail"] .axis, [data-design="rail"] .lane { background-color: #231b2e; }
+  [data-design="rail"] .lane::before { border-color: var(--org); box-shadow: 0 0 8px color-mix(in srgb, var(--org) 44%, transparent); }
+  [data-design="rail"] .dot { box-shadow: 0 0 10px color-mix(in srgb, var(--org) 65%, transparent); }
+  [data-design="rail"] .label { border-color: transparent; background: #231b2e; padding: 4px 7px; }
+  [data-design="rail"] .tick:not(.month) { border-color: transparent; }
+
+  /* 色带 */
+  [data-design="bands"] .lane, [data-design="bands"] .org-label {
+    background: color-mix(in srgb, var(--org) 7%, var(--panel));
+  }
+  [data-design="bands"] .label {
+    background: color-mix(in srgb, var(--org) 16%, var(--panel));
+    border-color: color-mix(in srgb, var(--org) 37%, var(--border)); border-radius: 2px 11px 11px 2px;
+  }
+  [data-design="bands"] .dot { border-radius: 1px; transform: rotate(45deg); }
+  [data-design="bands"] .tick.month { background: #ffffff03; width: var(--month-width); }
+
+  /* 展签 */
+  [data-design="margin"] .lane::before { border-top-style: dotted; opacity: .85; }
+  [data-design="margin"] .label { background: var(--panel); border: 0; border-left: 1px solid var(--faint); border-radius: 0; padding: 3px 9px 4px; }
+  [data-design="margin"] .label span { font: italic 16px/1.16 var(--serif); }
+  [data-design="margin"] .dot { background: var(--panel); }
+  [data-design="margin"] .org-label strong { font: 21px/1.08 var(--serif); }
+  [data-design="margin"] .tick:not(.month) { border-color: transparent; }
+
+  /* 刻度 */
+  [data-design="ruler"] .axis {
+    background-image: repeating-linear-gradient(to right, #a7a4ac70 0 1px, transparent 1px var(--day));
+    background-size: auto 5px; background-position: var(--inset) bottom; background-repeat: repeat-x;
+  }
+  [data-design="ruler"] .lane {
+    background: repeating-linear-gradient(to right, #a7a4ac33 0 1px, transparent 1px var(--day)) var(--inset) center / auto 11px repeat-x;
+  }
+  [data-design="ruler"] .label { border-left: 3px solid var(--org); border-radius: 0; background: var(--rail); }
+  [data-design="ruler"] .dot { border-radius: 0; width: 7px; left: -3.5px; }
+  [data-design="ruler"] .tick.month time { color: var(--yellow); }
+  @media (max-width: 680px) {
+    :root { --gutter: 90px; --lane-height: 244px; }
+    main { padding-top: 20px; }
+    .heading { display: block; margin-bottom: 16px; }
+    .range { margin-top: 8px; }
+    .tab { padding-inline: 9px; }
+    .org-label, .axis-key { padding-inline: 8px; }
+    .org-label strong { font-size: 12px; }
+    .label { max-width: min(258px, calc(100vw - var(--gutter) - 56px)); font-size: 12px; }
+    [data-design="margin"] .org-label strong { font-size: 16px; }
+    [data-design="margin"] .label span { font-size: 14px; }
+  }
+  @media (max-width: 370px) {
+    :root { --lane-height: 272px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="heading">
+    <h1>研究时间线</h1>
+    <p class="range"><time datetime="2026-05-16">2026-05-16</time> – <time datetime="2026-12-08">2026-12-08</time></p>
+  </header>
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="时间线样式">
+      <button class="tab" id="tab-ledger" role="tab" aria-controls="board" aria-selected="true" data-design="ledger">档案</button>
+      <button class="tab" id="tab-rail" role="tab" aria-controls="board" aria-selected="false" data-design="rail" tabindex="-1">轨道</button>
+      <button class="tab" id="tab-bands" role="tab" aria-controls="board" aria-selected="false" data-design="bands" tabindex="-1">色带</button>
+      <button class="tab" id="tab-margin" role="tab" aria-controls="board" aria-selected="false" data-design="margin" tabindex="-1">展签</button>
+      <button class="tab" id="tab-ruler" role="tab" aria-controls="board" aria-selected="false" data-design="ruler" tabindex="-1">刻度</button>
+    </div>
+    <p class="keys"><kbd>← →</kbd> 或拖动平移　<kbd>↑ ↓</kbd> 切换样式</p>
+  </div>
+  <section class="board" id="board" data-design="ledger" role="tabpanel" aria-labelledby="tab-ledger">
+    <div class="timeline">
+      <div class="gutter" id="gutter"><div class="axis-key">2026 / 日期</div></div>
+      <div class="scroll" id="scroll" role="region" aria-label="按日期排列的研究来源" tabindex="0">
+        <div class="chart" id="chart">
+          <div class="axis" aria-hidden="true"></div>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <div class="navpan">
+      <button class="pan" type="button" id="earlier" aria-label="向较早日期移动">←</button>
+      <div class="minimap" id="minimap">
+        <div class="window" id="visible-range" aria-hidden="true"></div>
+        <input type="range" id="position" min="0" value="0" aria-label="时间线滚动位置">
+      </div>
+      <button class="pan" type="button" id="later" aria-label="向较晚日期移动">→</button>
+    </div>
+  </section>
+  <p class="sources">
+    <span>OpenAI 取自仓库时间表。Ligo 和 Phylo 采用官网研究索引所列日期。</span>
+    <span><a href="../TIMELINE.md">仓库时间表</a> · <a href="https://research.ligo.bio/">Ligo Research</a> · <a href="https://phylo.bio/research">Phylo Research</a></span>
+  </p>
+</main>
+<script>
+  const organizations = [
+    {
+      key: "openai", name: "OpenAI",
+      entries: [
+        ["2026-11-24", "GPT-6 Models Demonstrate Intrinsic Protein-Design Capabilities", "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/"],
+        ["2026-11-24", "GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models", "https://cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf"]
+      ]
+    },
+    {
+      key: "ligo", name: "Ligo Biosciences",
+      entries: [
+        ["2026-05-20", "The Unreasonable Redundancy of Nature's Protein Folds", "https://research.ligo.bio/posts/unreasonable-redundancy-of-natural-protein-folds/"],
+        ["2026-06-10", "How Muon Lost Its Geometry", "https://research.ligo.bio/posts/how-muon-lost-its-geometry/"],
+        ["2026-10-20", "Building Artios", "https://research.ligo.bio/posts/building-artios/"],
+        ["2026-11-06", "Measuring how AI agents handle everyday wet-lab science", "https://openai.com/index/measuring-how-ai-agents-handle-wet-lab-science/"],
+        ["2026-11-27", "Design and Validation of Luciferases by Claude", "https://research.ligo.bio/posts/autonomous-luciferases/"],
+        ["2026-12-01", "AI Agents Are Closer to Protein Folding Than They Appear", "https://papers.ligo.bio/protein-folding/paper.pdf"]
+      ]
+    },
+    {
+      key: "phylo", name: "Phylo Research",
+      entries: [
+        ["2026-05-16", "TusoAI: Agentic Optimization for Scientific Methods", "https://arxiv.org/abs/2509.23986"],
+        ["2026-05-18", "BiomniBench: Process-level Evaluation of LLM Agents for Real-world Biomedical Research", "https://www.biorxiv.org/content/10.64898/2026.05.12.724604v2"],
+        ["2026-06-30", "DrugDiscoveryBench: Can Coding Agents Assist Early-Stage Drug Discovery?", "https://static.scale.com/uploads/6691558a94899f2f65a87a75/DrugDiscoveryBench.pdf"],
+        ["2026-08-20", "Biomni: Autonomous biomedical research with an artificial intelligence agent", "https://doi.org/10.1126/science.adz4351"],
+        ["2026-09-10", "AutoScreen: AI Co-Scientist System for Target Discovery in Functional Genomics", "https://phylo.bio/papers/autoscreen.pdf"],
+        ["2026-11-11", "Finetuning Open Models' Scientific Behavior with Steering Vectors", "https://phylo.bio/research/steering-open-models"],
+        ["2026-12-08", "LLMs can learn PDB files and 3D geometry", "https://phylo.bio/research/llm-protein-structure"]
+      ]
+    }
+  ];
+
+  const day = 86400000;
+  const pixelsPerDay = 12;
+  const inset = 24;
+  const start = Date.UTC(2026, 4, 1);
+  const end = Date.UTC(2027, 0, 1);
+  const chartWidth = inset + (end - start) / day * pixelsPerDay;
+  const dateX = date => inset + (Date.parse(date) - start) / day * pixelsPerDay;
+
+  const board = document.querySelector("#board");
+  const scroll = document.querySelector("#scroll");
+  const chart = document.querySelector("#chart");
+  const ticks = document.querySelector("#ticks");
+  const gutter = document.querySelector("#gutter");
+  const minimap = document.querySelector("#minimap");
+  const positionControl = document.querySelector("#position");
+  const visibleRange = document.querySelector("#visible-range");
+  const earlier = document.querySelector("#earlier");
+  const later = document.querySelector("#later");
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  let active = 0;
+
+  chart.style.setProperty("--chart-width", chartWidth + "px");
+  chart.style.setProperty("--day", pixelsPerDay + "px");
+  chart.style.setProperty("--inset", inset + "px");
+
+  for (let date = start; date < end; date += day) {
+    const current = new Date(date);
+    const dayOfMonth = current.getUTCDate();
+    if (![1, 8, 15, 22].includes(dayOfMonth)) continue;
+
+    const isoDate = current.toISOString().slice(0, 10);
+    const tick = document.createElement("div");
+    tick.className = dayOfMonth === 1 ? "tick month" : "tick";
+    tick.style.setProperty("--x", dateX(isoDate) + "px");
+    const nextMonth = Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1);
+    tick.style.setProperty("--month-width", (nextMonth - date) / day * pixelsPerDay + "px");
+
+    const text = document.createElement("time");
+    text.dateTime = isoDate;
+    text.textContent = dayOfMonth === 1 ? current.getUTCMonth() + 1 + " 月" : dayOfMonth;
+    tick.append(text);
+    ticks.append(tick);
+  }
+
+  for (const [row, org] of organizations.entries()) {
+    const heading = document.createElement("div");
+    heading.className = "org-label " + org.key;
+    const name = document.createElement("strong");
+    name.textContent = org.name;
+    const count = document.createElement("small");
+    count.textContent = org.entries.length + " 条来源";
+    heading.append(name, count);
+    gutter.append(heading);
+
+    const lane = document.createElement("section");
+    lane.className = "lane " + org.key;
+    lane.setAttribute("aria-label", org.name);
+
+    let upperLabelEnd = -Infinity;
+    let lowerLabelEnd = -Infinity;
+    for (const [index, [date, title, url]] of org.entries.entries()) {
+      const x = dateX(date);
+      const sharedDate = org.entries[index - 1]?.[0] === date || org.entries[index + 1]?.[0] === date;
+      // Alternate tiers only when labels would otherwise collide. The date x never changes.
+      const above = x >= upperLabelEnd || x < lowerLabelEnd && upperLabelEnd <= lowerLabelEnd;
+      if (above) upperLabelEnd = x + 284;
+      else lowerLabelEnd = x + 284;
+
+      const event = document.createElement("div");
+      event.className = "event " + (above ? "above" : "below") + (sharedDate ? " shared" : "");
+      event.dataset.date = date;
+      event.style.setProperty("--x", x + "px");
+      event.style.setProperty("--dy", (sharedDate ? (above ? -6 : 6) : 0) + "px");
+
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("a");
+      label.className = "label";
+      label.href = url;
+      label.target = "_blank";
+      label.rel = "noopener noreferrer";
+      const dateLabel = document.createElement("time");
+      dateLabel.dateTime = date;
+      dateLabel.textContent = date;
+      const titleLabel = document.createElement("span");
+      titleLabel.textContent = title;
+      label.append(dateLabel, titleLabel);
+      event.append(dot, label);
+      lane.append(event);
+
+      const mark = document.createElement("span");
+      mark.className = "mini-mark " + org.key;
+      mark.setAttribute("aria-hidden", "true");
+      mark.style.setProperty("--left", (100 * x / chartWidth) + "%");
+      mark.style.setProperty("--row", (4 + row * 6) + "px");
+      minimap.prepend(mark);
+    }
+    chart.append(lane);
+  }
+
+  function switchDesign(index, focusTab = false) {
+    active = (index + tabs.length) % tabs.length;
+    const selected = tabs[active];
+    board.dataset.design = selected.dataset.design;
+    board.setAttribute("aria-labelledby", selected.id);
+    for (const tab of tabs) {
+      tab.setAttribute("aria-selected", String(tab === selected));
+      tab.tabIndex = tab === selected ? 0 : -1;
+    }
+    if (focusTab) selected.focus({ preventScroll: true });
+  }
+
+  function updateNavigation() {
+    const max = scroll.scrollWidth - scroll.clientWidth;
+    positionControl.max = Math.max(max, 0);
+    positionControl.value = scroll.scrollLeft;
+    earlier.disabled = scroll.scrollLeft <= 1;
+    later.disabled = scroll.scrollLeft >= max - 1;
+    visibleRange.style.left = (100 * scroll.scrollLeft / scroll.scrollWidth) + "%";
+    visibleRange.style.width = (100 * scroll.clientWidth / scroll.scrollWidth) + "%";
+  }
+
+  function pan(direction) {
+    scroll.scrollLeft += direction * 7 * pixelsPerDay;
+  }
+
+  tabs.forEach((tab, index) => tab.addEventListener("click", () => switchDesign(index)));
+  earlier.addEventListener("click", () => pan(-1));
+  later.addEventListener("click", () => pan(1));
+  positionControl.addEventListener("input", () => { scroll.scrollLeft = positionControl.valueAsNumber; });
+  scroll.addEventListener("scroll", updateNavigation, { passive: true });
+  new ResizeObserver(updateNavigation).observe(scroll);
+
+  window.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const { key } = event;
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      event.preventDefault();
+      pan(key === "ArrowLeft" ? -1 : 1);
+    } else if (key === "ArrowUp" || key === "ArrowDown") {
+      event.preventDefault();
+      switchDesign(active + (key === "ArrowUp" ? -1 : 1), tabs.includes(document.activeElement));
+    }
+  });
+
+  let drag = null;
+  let suppressClick = false;
+  scroll.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    suppressClick = false;
+    if (event.clientY >= scroll.getBoundingClientRect().top + scroll.clientHeight) return;
+    drag = { id: event.pointerId, x: event.clientX, left: scroll.scrollLeft, moved: false };
+  });
+  window.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const distance = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(distance) < 5) return;
+    drag.moved = true;
+    scroll.classList.add("dragging");
+    scroll.scrollLeft = drag.left - distance;
+  });
+  function endDrag(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    suppressClick = drag.moved;
+    drag = null;
+    scroll.classList.remove("dragging");
+  }
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  scroll.addEventListener("dragstart", event => event.preventDefault());
+  scroll.addEventListener("click", event => {
+    if (!suppressClick || event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick = false;
+  }, true);
+
+  const latestDate = organizations.flatMap(org => org.entries.map(([date]) => date)).sort().at(-1);
+  scroll.scrollLeft = Math.min(scroll.scrollWidth - scroll.clientWidth, dateX(latestDate) - inset);
+  updateNavigation();
+</script>
+</body>
+</html>
