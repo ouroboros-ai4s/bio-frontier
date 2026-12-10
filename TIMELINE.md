@@ -10,3 +10,4 @@
 - **2026-11-27** · Ligo Biosciences · [Design and Validation of Luciferases by Claude](https://research.ligo.bio/posts/autonomous-luciferases/)
 - **2026-11-28** · Hanna Liu 等 · [A benchmark of general language models on raw scientific records](https://albert-ying.github.io/RawSci-Bench/RawSci-Bench_paper.pdf)
 - **2026-12-01** · Ligo Biosciences · [AI Agents Are Closer to Protein Folding Than They Appear](https://papers.ligo.bio/protein-folding/paper.pdf)
+- **2026-12-08** · Phylo Research · [LLMs can learn PDB files and 3D geometry](https://phylo.bio/research/llm-protein-structure)
