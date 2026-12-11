@@ -9,6 +9,7 @@
 | `tag:#context` | #706A76 |
 | `tag:#conversation` | #706A76 |
 | `tag:#inference` | #F97E72 |
+| `tag:#benchmark` | #8B0000 |
 
 ```csv
 hex,css,rgb,alpha
