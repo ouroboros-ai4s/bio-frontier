@@ -16,6 +16,7 @@
     --muted: #a7a4ac;
     --faint: #706a76;
     --coral: #f97e72;
+    --cyan: #36f9f6;
     --pink: #ff7edb;
     --mint: #94eebc;
     --yellow: #f7dd71;
@@ -65,6 +66,7 @@
     background: var(--panel); box-shadow: 0 16px 44px #17152078;
   }
   .openai { --org: var(--coral); }
+  .deepmind { --org: var(--cyan); }
   .ligo { --org: var(--pink); }
   .phylo { --org: var(--mint); }
   .other { --org: var(--yellow); }
@@ -167,7 +169,7 @@
 <main>
   <header class="heading">
     <h1 id="timeline-title">研究时间线</h1>
-    <p class="range"><time datetime="2026-05-16">2026-05-16</time> – <time datetime="2026-12-08">2026-12-08</time></p>
+    <p class="range"><time datetime="2026-05-16">2026-05-16</time> – <time datetime="2026-12-10">2026-12-10</time></p>
   </header>
   <div class="controls">
     <details class="lane-filter" id="lane-filter">
@@ -206,7 +208,15 @@
       key: "openai", name: "OpenAI",
       entries: [
         ["2026-11-24", "GPT-6 Models Demonstrate Intrinsic Protein-Design Capabilities", "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/"],
-        ["2026-11-24", "GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models", "https://cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf"]
+        ["2026-11-24", "GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models", "https://cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf"],
+        ["2026-12-10", "Reconstructing molecular structures with AI", "https://openai.com/index/reconstructing-molecular-structures-with-ai/"]
+      ]
+    },
+    {
+      key: "deepmind", name: "Google DeepMind",
+      entries: [
+        ["2026-12-01", "CellGemma: Predicting cell responses to help accelerate cancer research", "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/"],
+        ["2026-12-10", "Structure-based prediction of kinase signalling across evolution", "https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/Structure-based%20prediction%20of%20kinase%20signalling%20across%20evolution.pdf"]
       ]
     },
     {
