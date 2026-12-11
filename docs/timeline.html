@@ -93,16 +93,16 @@
   .chart { position: relative; width: var(--chart-width); isolation: isolate; }
   .axis {
     height: var(--axis-height); border-bottom: 1px solid var(--border); position: relative;
-    background: var(--daily-ticks) right bottom / var(--ruler-width) 5px no-repeat;
+    background: var(--daily-ticks) var(--daily-offset) bottom / var(--daily-width) 5px no-repeat;
   }
   .ticks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
   .tick { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid transparent; }
   .tick time { position: absolute; top: 33px; left: 6px; color: var(--muted); font: 10px var(--mono); white-space: nowrap; }
-  .tick.month { border-color: #a7a4ac33; }
-  .tick.month time { top: 13px; color: var(--yellow); font-size: 12px; letter-spacing: .03em; }
+  .tick.month, .tick.year { border-color: #a7a4ac33; }
+  .tick.month time, .tick.year time { top: 13px; color: var(--yellow); font-size: 12px; letter-spacing: .03em; }
   .lane {
     height: var(--lane-size, var(--lane-height)); border-bottom: 1px solid var(--border); position: relative;
-    background: var(--daily-ticks) right center / var(--ruler-width) 9px no-repeat;
+    background: var(--daily-ticks) var(--daily-offset) center / var(--daily-width) 9px no-repeat;
   }
   .lane::before {
     content: ""; position: absolute; left: 0; right: 0; top: 50%;
@@ -169,7 +169,7 @@
 <main>
   <header class="heading">
     <h1 id="timeline-title">研究时间线</h1>
-    <p class="range"><time datetime="2026-05-16">2026-05-16</time> – <time datetime="2026-12-10">2026-12-10</time></p>
+    <p class="range"><time id="first-date"></time> – <time id="last-date"></time></p>
   </header>
   <div class="controls">
     <details class="lane-filter" id="lane-filter">
@@ -183,7 +183,7 @@
   </div>
   <section class="board" aria-labelledby="timeline-title">
     <div class="timeline">
-      <div class="gutter" id="gutter"><div class="axis-key">2026 / 日期</div></div>
+      <div class="gutter" id="gutter"><div class="axis-key">日期</div></div>
       <div class="scroll" id="scroll" role="region" aria-label="按日期排列的研究来源" tabindex="0">
         <div class="chart" id="chart">
           <div class="axis" aria-hidden="true"></div>
@@ -213,8 +213,67 @@
       ]
     },
     {
-      key: "deepmind", name: "Google DeepMind",
+      key: "deepmind", name: "Google",
       entries: [
+        ["2014-03-04", "Google Dives Into Genomics Research", "https://www.eweek.com/cloud/google-dives-into-genomics-research/"],
+        ["2016-05-26", "PrecisionFDA Truth Challenge", "https://precision.fda.gov/challenges/truth/results"],
+        ["2016-06-20", "Neuroglancer: WebGL-based viewer for volumetric data", "https://pypi.org/project/neuroglancer/0.0.5/"],
+        ["2017-07-10", "Improving Phenotypic Measurements in High-Content Imaging Screens", "https://research.google/pubs/improving-phenotypic-measurements-in-high-content-imaging-screens/"],
+        ["2017-12-04", "DeepVariant: Highly Accurate Genomes With Deep Neural Networks", "https://research.google/blog/deepvariant-highly-accurate-genomes-with-deep-neural-networks/"],
+        ["2018-03-30", "Nucleus: TensorFlow toolkit for Genomics", "https://www.youtube.com/watch?v=7wi9NdGh9oI"],
+        ["2018-04-12", "In Silico Labeling: Predicting Fluorescent Labels in Unlabeled Images", "https://research.google/pubs/in-silico-labeling-predicting-fluorescent-labels-in-unlabeled-images/"],
+        ["2018-07-16", "High-precision automated reconstruction of neurons with flood-filling networks", "https://www.nature.com/articles/s41592-018-0049-4"],
+        ["2018-09-24", "A universal SNP and small-indel variant caller using deep neural networks", "https://www.nature.com/articles/nbt.4235"],
+        ["2018-12-02", "AlphaFold: Using AI for scientific discovery", "https://deepmind.google/discover/blog/alphafold-using-ai-for-scientific-discovery"],
+        ["2019-07-08", "Applying Deep Neural Network Analysis to High-Content Image-Based Assays", "https://research.google/pubs/applying-deep-neural-network-analysis-to-high-content-image-based-assays/"],
+        ["2020-01-15", "Improved protein structure prediction using potentials from deep learning", "https://www.nature.com/articles/s41586-019-1923-7"],
+        ["2020-01-22", "Releasing the Drosophila Hemibrain Connectome — The Largest Synapse-Resolution Map of Brain Connectivity", "https://research.google/blog/releasing-the-drosophila-hemibrain-connectome-the-largest-synapse-resolution-map-of-brain-connectivity/"],
+        ["2020-09-18", "Improving the Accuracy of Genomic Analysis with DeepVariant 1.0", "https://research.google/blog/improving-the-accuracy-of-genomic-analysis-with-deepvariant-10/"],
+        ["2020-11-30", "AlphaFold: a solution to a 50-year-old grand challenge in biology", "https://deepmind.google/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology/"],
+        ["2021-04-06", "DeepTrio: Variant Calling in Families Using Deep Learning", "https://www.biorxiv.org/content/10.1101/2021.04.05.438434v1"],
+        ["2021-06-01", "A Browsable Petascale Reconstruction of the Human Cortex", "https://research.google/blog/a-browsable-petascale-reconstruction-of-the-human-cortex/"],
+        ["2021-06-23", "Improving Genomic Discovery with Machine Learning", "https://research.google/blog/improving-genomic-discovery-with-machine-learning/"],
+        ["2021-07-15", "Highly accurate protein structure prediction with AlphaFold", "https://www.nature.com/articles/s41586-021-03819-2"],
+        ["2021-07-22", "Highly accurate protein structure prediction for the human proteome", "https://www.nature.com/articles/s41586-021-03828-1"],
+        ["2021-07-22", "AlphaFold Protein Structure Database", "https://alphafold.ebi.ac.uk/"],
+        ["2021-10-04", "Protein complex prediction with AlphaFold-Multimer", "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v1"],
+        ["2021-10-04", "Effective gene expression prediction from sequence by integrating long-range interactions", "https://www.nature.com/articles/s41592-021-01252-x"],
+        ["2021-11-01", "Accurate assembly of nanopore reads with haplotype-aware variant calling using PEPPER–Margin–DeepVariant", "https://www.nature.com/articles/s41592-021-01299-w"],
+        ["2022-02-21", "Using deep learning to annotate the protein universe", "https://www.nature.com/articles/s41587-021-01179-w"],
+        ["2022-07-28", "AlphaFold reveals the structure of the protein universe", "https://deepmind.google/blog/alphafold-reveals-the-structure-of-the-protein-universe/"],
+        ["2022-09-01", "DeepConsensus improves the accuracy of sequences with a gap-aware sequence transformer", "https://www.nature.com/articles/s41587-022-01435-7"],
+        ["2022-10-13", "Natural language processing for rapid protein annotation (ProtNLM)", "https://www.ebi.ac.uk/about/news/technology-and-innovation/natural-language-processing-for-rapid-protein-annotation/"],
+        ["2023-05-10", "A draft human pangenome reference", "https://www.nature.com/articles/s41586-023-05896-x"],
+        ["2023-05-10", "Building better pangenomes to improve the equity of genomics", "https://research.google/blog/building-better-pangenomes-to-improve-the-equity-of-genomics/"],
+        ["2023-09-19", "A catalogue of genetic mutations to help pinpoint the cause of diseases", "https://deepmind.google/blog/a-catalogue-of-genetic-mutations-to-help-pinpoint-the-cause-of-diseases/"],
+        ["2023-10-31", "A glimpse of the next generation of AlphaFold", "https://deepmind.google/discover/blog/a-glimpse-of-the-next-generation-of-alphafold"],
+        ["2024-05-08", "Accurate structure prediction of biomolecular interactions with AlphaFold 3", "https://www.nature.com/articles/s41586-024-07487-w"],
+        ["2024-05-08", "AlphaFold Server", "https://alphafoldserver.com/"],
+        ["2024-05-09", "A petavoxel fragment of human cerebral cortex reconstructed at nanoscale resolution", "https://doi.org/10.1126/science.adk4858"],
+        ["2024-05-09", "Ten years of neuroscience at Google yields maps of human brain", "https://research.google/blog/ten-years-of-neuroscience-at-google-yields-maps-of-human-brain/"],
+        ["2024-09-05", "AlphaProteo generates novel proteins for biology and health research", "https://deepmind.google/blog/alphaproteo-generates-novel-proteins-for-biology-and-health-research/"],
+        ["2024-10-09", "The Nobel Prize in Chemistry 2024", "https://www.nobelprize.org/prizes/chemistry/2024/press-release/"],
+        ["2024-11-11", "AlphaFold 3: Initial release", "https://github.com/google-deepmind/alphafold3/releases/tag/v3.0.0"],
+        ["2025-02-19", "Accelerating scientific breakthroughs with an AI co-scientist", "https://research.google/blog/accelerating-scientific-breakthroughs-with-an-ai-co-scientist/"],
+        ["2025-03-25", "Introducing TxGemma: Open models to improve therapeutics development", "https://developers.googleblog.com/en/introducing-txgemma-open-models-improving-therapeutics-development/"],
+        ["2025-04-08", "TxGemma: Efficient and Agentic LLMs for Therapeutics", "https://arxiv.org/abs/2504.06196"],
+        ["2025-04-14", "Scaling Large Language Models for Next-Generation Single-Cell Analysis", "https://www.biorxiv.org/content/10.1101/2025.04.14.648850v1"],
+        ["2025-04-24", "Improving brain models with ZAPBench", "https://research.google/blog/improving-brain-models-with-zapbench/"],
+        ["2025-05-07", "A new light on neural connections", "https://research.google/blog/a-new-light-on-neural-connections/"],
+        ["2025-05-19", "Highly accurate assembly polishing with DeepPolisher", "https://genome.cshlp.org/content/35/7/1595"],
+        ["2025-06-10", "A connectomic resource for neural cataloguing and circuit dissection of the larval zebrafish brain", "https://www.biorxiv.org/content/10.1101/2025.06.10.658982v1"],
+        ["2025-06-25", "AlphaGenome: AI for better understanding the genome", "https://deepmind.google/blog/alphagenome-ai-for-better-understanding-the-genome/"],
+        ["2025-10-15", "Google’s Gemma AI model helps discover new potential cancer therapy pathway", "https://blog.google/innovation-and-ai/products/google-gemma-ai-cancer-therapy-discovery/"],
+        ["2025-10-16", "Using AI to identify genetic variants in tumors with DeepSomatic", "https://research.google/blog/using-ai-to-identify-genetic-variants-in-tumors-with-deepsomatic/"],
+        ["2026-01-28", "Advancing regulatory variant effect prediction with AlphaGenome", "https://www.nature.com/articles/s41586-025-10014-0"],
+        ["2026-05-11", "Our new initiative to apply quantum science and AI to the life sciences", "https://blog.google/innovation-and-ai/models-and-research/quantum-computing/repliqa-quantum-computing-life-sciences/"],
+        ["2026-05-19", "Accelerating scientific discovery with Co-Scientist", "https://www.nature.com/articles/s41586-026-10644-y"],
+        ["2026-05-19", "Gemini for Science: AI experiments and tools for a new era of discovery", "https://blog.google/innovation-and-ai/technology/research/gemini-for-science-io-2026/"],
+        ["2026-05-19", "Empirical Research Assistance (ERA): From Nature publication to catalyzing Computational Discovery", "https://research.google/blog/empirical-research-assistance-era-from-nature-publication-to-catalyzing-computational-discovery/"],
+        ["2026-09-03", "A connectomics milestone: Mapping the complete male fruit fly brain", "https://research.google/blog/a-connectomics-milestone-mapping-the-complete-male-fruit-fly-brain/"],
+        ["2026-09-08", "AlphaGenome Atlas: Molecular predictions for 9 Billion human DNA variants", "https://deepmind.google/blog/alphagenome-atlas-a-predictive-map-of-every-possible-dna-letter-change-in-the-human-genome/"],
+        ["2026-10-16", "Grounding AI agents in biological reality: Building blocks for autonomous wet labs", "https://research.google/blog/grounding-ai-agents-in-biological-reality-building-blocks-for-autonomous-wet-labs/"],
+        ["2026-11-11", "AlphaGenome 2: Deciphering how cells read DNA to better understand disease", "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/"],
         ["2026-12-01", "CellGemma: Predicting cell responses to help accelerate cancer research", "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/"],
         ["2026-12-10", "Structure-based prediction of kinase signalling across evolution", "https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/Structure-based%20prediction%20of%20kinase%20signalling%20across%20evolution.pdf"]
       ]
@@ -257,11 +316,23 @@
 
   const day = 86400000;
   const pixelsPerDay = 12;
+  const historicalPixelsPerDay = 2;
   const inset = 24;
-  const start = Date.UTC(2026, 4, 1);
-  const end = Date.UTC(2027, 0, 1);
-  const chartWidth = inset + (end - start) / day * pixelsPerDay;
-  const dateX = date => inset + (Date.parse(date) - start) / day * pixelsPerDay;
+  const labelWidth = 284;
+  const dates = organizations.flatMap(org => org.entries.map(([date]) => date)).sort();
+  const firstDate = dates[0];
+  const latestDate = dates.at(-1);
+  const first = new Date(firstDate);
+  const latest = new Date(latestDate);
+  const start = Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1);
+  const end = Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth() + 1, 1);
+  const dailyStart = Math.max(start, Date.UTC(2026, 4, 1));
+  const dateX = date => {
+    const historicalDays = (Math.min(date, dailyStart) - start) / day;
+    const dailyDays = Math.max(0, date - dailyStart) / day;
+    return inset + historicalDays * historicalPixelsPerDay + dailyDays * pixelsPerDay;
+  };
+  const chartWidth = Math.max(dateX(end), dateX(+latest) + labelWidth);
 
   const scroll = document.querySelector("#scroll");
   const chart = document.querySelector("#chart");
@@ -277,23 +348,34 @@
   const filterCount = document.querySelector("#filter-count");
   const emptyLanes = document.querySelector("#empty-lanes");
   const laneControls = [];
+  for (const [id, date] of [["#first-date", firstDate], ["#last-date", latestDate]]) {
+    const time = document.querySelector(id);
+    time.dateTime = time.textContent = date;
+  }
   chart.style.setProperty("--chart-width", chartWidth + "px");
-  chart.style.setProperty("--ruler-width", (chartWidth - inset) + "px");
-  chart.style.setProperty("--daily-ticks", "repeating-linear-gradient(to right, #a7a4ac70 0 1px, transparent 1px " + pixelsPerDay + "px)");
+  chart.style.setProperty("--daily-offset", dateX(dailyStart) + "px");
+  chart.style.setProperty("--daily-width", Math.max(0, dateX(end) - dateX(dailyStart)) + "px");
+  chart.style.setProperty("--daily-ticks",
+    "repeating-linear-gradient(to right, #a7a4ac70 0 1px, transparent 1px " + pixelsPerDay + "px)");
 
   for (let date = start; date < end; date += day) {
     const current = new Date(date);
     const dayOfMonth = current.getUTCDate();
-    if (![1, 8, 15, 22].includes(dayOfMonth)) continue;
+    const month = current.getUTCMonth();
+    const yearly = month === 0 && dayOfMonth === 1;
+    const historical = date < dailyStart;
+    if (historical ? dayOfMonth !== 1 || (date !== start && month % 3 !== 0)
+                   : ![1, 8, 15, 22].includes(dayOfMonth)) continue;
 
     const isoDate = current.toISOString().slice(0, 10);
     const tick = document.createElement("div");
-    tick.className = dayOfMonth === 1 ? "tick month" : "tick";
-    tick.style.setProperty("--x", dateX(isoDate) + "px");
+    tick.className = yearly || date === start ? "tick year" : dayOfMonth === 1 ? "tick month" : "tick";
+    tick.style.setProperty("--x", dateX(date) + "px");
 
     const text = document.createElement("time");
     text.dateTime = isoDate;
-    text.textContent = dayOfMonth === 1 ? current.getUTCMonth() + 1 + " 月" : dayOfMonth;
+    text.textContent = yearly || date === start ? current.getUTCFullYear() + " 年"
+      : dayOfMonth === 1 ? month + 1 + " 月" : dayOfMonth;
     tick.append(text);
     ticks.append(tick);
   }
@@ -315,12 +397,12 @@
     const tierEnds = [];
     const marks = [];
     for (const [index, [date, title, url, byline]] of org.entries.entries()) {
-      const x = dateX(date);
+      const x = dateX(Date.parse(date));
       const sharedDate = org.entries[index - 1]?.[0] === date || org.entries[index + 1]?.[0] === date;
       // Fill the nearest available tier, alternating above and below the date axis.
       let slot = tierEnds.findIndex(end => x >= end);
       if (slot < 0) slot = tierEnds.length;
-      tierEnds[slot] = x + 284;
+      tierEnds[slot] = x + labelWidth;
       const above = slot % 2 === 0;
 
       const event = document.createElement("div");
@@ -415,7 +497,9 @@
   }
 
   function pan(direction) {
-    scroll.scrollLeft += direction * 7 * pixelsPerDay;
+    const visibleCenter = scroll.scrollLeft + scroll.clientWidth / 2;
+    const step = visibleCenter < dateX(dailyStart) ? 28 * historicalPixelsPerDay : 7 * pixelsPerDay;
+    scroll.scrollLeft += direction * step;
   }
 
   earlier.addEventListener("click", () => pan(-1));
@@ -465,8 +549,7 @@
     suppressClick = false;
   }, true);
 
-  const latestDate = organizations.flatMap(org => org.entries.map(([date]) => date)).sort().at(-1);
-  scroll.scrollLeft = Math.min(scroll.scrollWidth - scroll.clientWidth, dateX(latestDate) - inset);
+  scroll.scrollLeft = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
   updateNavigation();
 </script>
 </body>
